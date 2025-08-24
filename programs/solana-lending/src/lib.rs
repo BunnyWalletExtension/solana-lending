@@ -1,0 +1,68 @@
+#![allow(unexpected_cfgs)]
+use anchor_lang::prelude::*;
+
+pub mod constants;
+pub mod errors;
+pub mod instructions;
+pub mod states;
+pub mod utils;
+
+use instructions::*;
+
+declare_id!("4gKDi5c4ouEQogfZ66oQUZSZNAmLSKb4uciLaasGwwsb");
+
+#[program]
+pub mod solana_lending {
+    use super::*;
+
+    //protocol instructions
+     pub fn initialize(
+        ctx: Context<Initialize>,
+        bot_server: Pubkey,
+        fee_wallet: Pubkey,
+        performance_fee_percent: u64,
+    ) -> Result<()> {
+        instructions::protocol::initialize::initialize(
+            ctx, 
+            bot_server, 
+            fee_wallet, 
+            performance_fee_percent
+        )
+    }
+
+    pub fn configure(
+        ctx: Context<Configure>,
+        field : ConfigureField,
+    ) -> Result<()> {
+        instructions::protocol::configure::configure(
+            ctx,
+            field
+        )
+    }
+
+    pub fn add_allowed_token(
+        ctx: Context<AddAllowedToken>,
+    ) -> Result<()> {
+        instructions::protocol::add_allowed_token::add_allowed_token(ctx)
+    }
+
+    pub fn lock_allowed_token(
+        ctx: Context<LockAllowedToken>,
+        is_lock: bool,
+    ) -> Result<()> {
+        instructions::protocol::lock_allowed_token::lock_allowed_token(
+            ctx,
+            is_lock
+        )
+    }
+
+    // user instructions
+    pub fn init_smart_wallet(ctx: Context<InitSmartWallet>) -> Result<()> {
+        instructions::user::init_smart_wallet::init_smart_wallet(ctx) 
+    }
+
+    pub fn deposit(ctx: Context<Deposit>, deposit_amount: u64) -> Result<()> {
+        instructions::user::deposit::deposit(ctx, deposit_amount)
+    }
+}
+
