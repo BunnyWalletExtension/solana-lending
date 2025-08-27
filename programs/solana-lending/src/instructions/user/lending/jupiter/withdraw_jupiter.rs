@@ -1,6 +1,6 @@
 use anchor_lang::{
     prelude::*, 
-    solana_program::{instruction::Instruction, program::invoke_signed}, 
+    solana_program::{instruction::Instruction, log, program::invoke_signed}, 
     system_program
 };
 use anchor_spl::{
@@ -18,7 +18,7 @@ use crate::{
 #[derive(Accounts)]
 pub struct WithdrawJupiter<'info> {
     #[account(
-        seeds = [CONFIG_SEED, user.key().as_ref()],
+        seeds = [CONFIG_SEED],
         bump
     )]
     pub config: Box<Account<'info, Config>>,
@@ -51,6 +51,17 @@ pub struct WithdrawJupiter<'info> {
         associated_token::authority = bank_smart_wallet,
     )]
     pub bank_smart_wallet_ftoken_ata: Box<InterfaceAccount<'info, TokenAccount>>,
+
+    ///CHECK:
+    #[account(address = config.fee_wallet)]
+    pub fee_wallet: AccountInfo<'info>,
+
+    #[account(
+        mut,
+        associated_token::mint = token_mint,
+        associated_token::authority = fee_wallet,
+    )]
+    pub fee_wallet_token_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     ///CHECK:
     #[account(
@@ -151,6 +162,7 @@ pub fn withdraw_jupiter (
         return Err(SolanaLendingError::InvalidProgram.into());
     }
     // withdraw 
+    //let ftoken_balance = &ctx.accounts.bank_smart_wallet_ftoken_ata.amount;
     let mut instruction_data = get_withdraw_discriminator();
     instruction_data.extend_from_slice(&u64::MAX.to_le_bytes());
 
@@ -242,25 +254,35 @@ pub fn withdraw_jupiter (
         return Err(SolanaLendingError::InsufficientWithdrawAmount.into());
     }
 
-    let profit= received_amount - position_info.total_deposited;
-    let performance_fee = profit
+    // calculate profit 
+    let profit = if received_amount < position_info.total_deposited {
+        0
+    } else {
+        received_amount
+            .checked_sub(position_info.total_deposited)
+            .ok_or(SolanaLendingError::Overflow)?
+    };
+    
+    // calculate and transfer performance fee
+    if config.performance_fee_percent != 0 {
+        let performance_fee = profit
         .checked_mul(config.performance_fee_percent.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 
-    // transfer performance fee
-    token_transfer_with_signer(
-        ctx.accounts.bank_smart_wallet_token_ata.to_account_info(), 
-        bank_smart_wallet.to_account_info(), 
-        ctx.accounts.bank_smart_wallet.to_account_info(), 
-        &ctx.accounts.token_program, 
-        signer_seeds, 
-        performance_fee
-    ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
-
-    position_info.performance_fee_paid  
+        position_info.performance_fee_paid  
         .checked_add(performance_fee)
         .ok_or(SolanaLendingError::Overflow)?;
+        // transfer performance fee
+        token_transfer_with_signer(
+            ctx.accounts.bank_smart_wallet_token_ata.to_account_info(), 
+            bank_smart_wallet.to_account_info(), 
+            ctx.accounts.fee_wallet_token_ata.to_account_info(), 
+            &ctx.accounts.token_program, 
+            signer_seeds, 
+            performance_fee
+        ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
+    }
     position_info.withdrawn = 0;
     position_info.total_deposited = 0;
 

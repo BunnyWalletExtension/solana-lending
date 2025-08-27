@@ -28,7 +28,7 @@ pub enum SolanaLendingError {
 
     #[msg("Withdraw failed: received less than requested.")]
     InsufficientWithdrawAmount,
-    
+
     #[msg("CPI call to Jupiter Lending Program failed.")]
     CpiToJupiterLendingProgramFailed,
 
