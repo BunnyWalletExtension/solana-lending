@@ -1,10 +1,12 @@
-use anchor_lang::prelude::*;
+use anchor_lang::{prelude::*, system_program};
 use anchor_spl::{
-    associated_token::AssociatedToken, token::{self, Token}, token_interface::{Mint, TokenAccount}
+    associated_token::AssociatedToken, 
+    token::Token, 
+    token_interface::{Mint, TokenAccount}
 };
 
 use crate::{
-    constants::SMART_WALLET_SEED,
+    constants::{BANK_SMART_WALLET_SEED, SMART_WALLET_SEED},
     states::SmartWallet,
     utils::token_transfer_user,
 };
@@ -12,18 +14,26 @@ use crate::{
 #[derive(Accounts)]
 pub struct Deposit<'info> {
     #[account(
-        mut,
         seeds = [SMART_WALLET_SEED, user.key().as_ref()],
         bump
     )]
     pub smart_wallet: Box<Account<'info, SmartWallet>>,
 
+    ///CHECK:
+    #[account(
+        mut,
+        seeds = [BANK_SMART_WALLET_SEED, user.key().as_ref()],
+        bump,
+        owner = system_program::ID,
+    )]
+    pub bank_smart_wallet: UncheckedAccount<'info>,
+
     #[account(
         mut,
         associated_token::mint = token_mint,
-        associated_token::authority = smart_wallet,
+        associated_token::authority = bank_smart_wallet,
     )]
-    pub smart_wallet_token_ata: Box<InterfaceAccount<'info, TokenAccount>>,
+    pub bank_smart_wallet_token_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -49,7 +59,7 @@ pub fn deposit(
     token_transfer_user(
         ctx.accounts.user_token_ata.to_account_info(),
         &ctx.accounts.user,
-        ctx.accounts.smart_wallet_token_ata.to_account_info(),
+        ctx.accounts.bank_smart_wallet_token_ata.to_account_info(),
         &ctx.accounts.token_program,
         deposit_amount,
     )?;

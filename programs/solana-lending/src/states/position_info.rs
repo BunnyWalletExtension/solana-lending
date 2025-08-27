@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 
 #[account]
 pub struct PositionInfo {
-    pub lending_protocol : String,
-    pub deposited_lending: f64,
-    pub deposited: u64,
+    pub total_deposited: u64,      
+    pub withdrawn: u64,         
+    pub performance_fee_paid: u64,
 }

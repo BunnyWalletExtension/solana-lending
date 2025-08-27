@@ -5,6 +5,31 @@ pub enum SolanaLendingError {
     #[msg("You are not authorized to perform this action.")]
     Unauthorized,
 
+    #[msg("You are not the authorized agent of this smart wallet.")]
+    UnauthorizedAgent,
+
     #[msg("The specified token is already locked.")]
     TokenAlreadyLocked,
+
+    #[msg("The provided token is not allowed.")]
+    UnAllowedToken,
+
+    #[msg("The provided instruction is invalid.")]
+    InvalidInstruction,
+
+    #[msg("Invalid Program.")]
+    InvalidProgram,
+
+    #[msg("Overflow!")]
+    Overflow,
+
+    #[msg("Failed to get token balance.")]
+    FailedToGetBalance,
+
+    #[msg("Withdraw failed: received less than requested.")]
+    InsufficientWithdrawAmount,
+    
+    #[msg("CPI call to Jupiter Lending Program failed.")]
+    CpiToJupiterLendingProgramFailed,
+
 }

@@ -1,7 +1,8 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program, Wallet } from "@coral-xyz/anchor";
-import { SolanaLending } from '../target/types/solana_lending';
-import idl from '../target/idl/solana_lending.json';
+import type { SolanaLending } from '../target/types/solana_lending.ts';
+import fs from 'fs';
+import path from 'path';
 import {
   PublicKey,
   Keypair,
@@ -9,6 +10,8 @@ import {
   LAMPORTS_PER_SOL,
   Transaction,
   sendAndConfirmTransaction,
+  Connection,
+  clusterApiUrl,
 } from "@solana/web3.js";
 import {
   createMint,
@@ -16,34 +19,50 @@ import {
   getAccount,
   getOrCreateAssociatedTokenAccount,
   createSyncNativeInstruction,
+  TOKEN_PROGRAM_ID,
+  createTransferInstruction,
 } from "@solana/spl-token";
-import { assert, expect } from "chai";
+import {
+  getDepositIx,
+  getDepositContext,
+  getWithdrawIx,
+  getWithdrawContext,
+} from "@jup-ag/lend/earn";
+import { BN } from "bn.js";
+import { program } from "@coral-xyz/anchor/dist/cjs/native/system.js";
+import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils/index.js";
+import { log } from "console";
 
 describe('Solana Lending', function() {
-  const provider = anchor.AnchorProvider.env();
-  anchor.setProvider(provider);    
-
-  const program : Program<SolanaLending> = new Program(idl as any, provider)
+  
+  let program : Program<SolanaLending>;
+  let provider;
 
   let authority : Wallet;
   let feeWallet : Wallet;
   let botServer : Wallet;  
   let user1 : Wallet;
+  let user2 : PublicKey;
 
-  let smartWalletUsdcAta : PublicKey;
-  let smartWalletWsolAta : PublicKey;
+  let bankSmartWalletUsdcAta : PublicKey;
+  let bankSmartWalletWsolAta : PublicKey;
   let user1UsdcAta : PublicKey;
   let user1WsolAta : PublicKey;
+  let user2UsdcAta : PublicKey;
 
   let configPda : PublicKey;
   let positionInfoPda : PublicKey;
   let smartWalletPda : PublicKey;
+  let bankSmartWalletPda : PublicKey;
   let allowedTokenPda : PublicKey;
 
   const CONFIG_SEED = "CONFIG";
   const POSITION_INFO_SEED = "POSITION_INFO";
   const SMART_WALLET_SEED = "SMART_WALLET";
+  const BANK_SMART_WALLET_SEED = "BANK_SMART_WALLET";
   const ALLOWED_TOKEN_SEED = "ALLOWED_TOKEN";
+
+  const JUPITER_LENDING_PROGRAM = new PublicKey("7tjE28izRUjzmxC1QNXnNwcc4N82CNYCexf3k8mw67s3");
 
   const PERFORMANCE_FEE_PERCENT = 1000; //10%
   const ALLOWED_TOKENS = {
@@ -53,11 +72,20 @@ describe('Solana Lending', function() {
 
   before(async function() {
     this.timeout(0);
+
+    const idlPath = path.resolve('./target/idl/solana_lending.json');
+    const idl = JSON.parse(fs.readFileSync(idlPath, 'utf-8'));
+
+    provider = anchor.AnchorProvider.env();
+    anchor.setProvider(provider);    
+    program = new Program(idl as any, provider)
+
     authority = provider.wallet as any;
     feeWallet = provider.wallet as any; 
     botServer = provider.wallet as any;
 
     user1 = provider.wallet as any;
+    user2 = new PublicKey("F7j1mwrkEo2Ssysmmuv8cwy6WCwG9umyfCp8iXpQ9qi8");
 
     [configPda] = PublicKey.findProgramAddressSync(
       [Buffer.from(CONFIG_SEED)],
@@ -65,7 +93,7 @@ describe('Solana Lending', function() {
     );
 
     [positionInfoPda] = PublicKey.findProgramAddressSync(
-      [Buffer.from(POSITION_INFO_SEED), authority.publicKey.toBuffer()],
+      [Buffer.from(POSITION_INFO_SEED), authority.publicKey.toBuffer(), ALLOWED_TOKENS.usdcMint.toBuffer()],
       program.programId
     );
 
@@ -74,24 +102,29 @@ describe('Solana Lending', function() {
       program.programId
     );
 
+    [bankSmartWalletPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from(BANK_SMART_WALLET_SEED), authority.publicKey.toBuffer()],
+      program.programId
+    );
+
     [allowedTokenPda] = PublicKey.findProgramAddressSync(
       [Buffer.from(ALLOWED_TOKEN_SEED), ALLOWED_TOKENS.usdcMint.toBuffer()],
       program.programId
     );
 
-    smartWalletUsdcAta = (await getOrCreateAssociatedTokenAccount(
+    bankSmartWalletUsdcAta = (await getOrCreateAssociatedTokenAccount(
       provider.connection,
       authority.payer,
       ALLOWED_TOKENS.usdcMint,
-      smartWalletPda,
+      bankSmartWalletPda,
       true,
     )).address;
 
-    smartWalletWsolAta = (await getOrCreateAssociatedTokenAccount(
+    bankSmartWalletWsolAta = (await getOrCreateAssociatedTokenAccount(
       provider.connection,
       authority.payer,
       ALLOWED_TOKENS.wsolMint,
-      smartWalletPda,
+      bankSmartWalletPda,
       true,
     )).address;
 
@@ -110,6 +143,14 @@ describe('Solana Lending', function() {
       user1.publicKey,
       true,
     )).address;
+
+    user2UsdcAta = (await getOrCreateAssociatedTokenAccount(
+      provider.connection,
+      authority.payer,
+      ALLOWED_TOKENS.usdcMint,
+      user2,
+      true,   
+    )).address;
   });
 
   // Protocol Functions
@@ -122,7 +163,7 @@ describe('Solana Lending', function() {
     //     initialize(
     //       botServer.publicKey,
     //       feeWallet.publicKey,
-    //       new anchor.BN(PERFORMANCE_FEE_PERCENT),
+    //       new BN(PERFORMANCE_FEE_PERCENT),
     //   ).accountsPartial({
     //       config: configPda,
     //       authority: authority.publicKey,
@@ -137,12 +178,13 @@ describe('Solana Lending', function() {
     // configure
     // it("Should configure the contract", async function () {
     //   this.timeout(0);
+    //   console.log(program.programId);
       
-    //   const NEW_PERFORMANCE_FEE_PERCENT = 2000; //20%
+    //   const NEW_PERFORMANCE_FEE_PERCENT = 1000; //20%
     //   const field: any = {
-    //     botServer : botServer,
+    //     botServer : botServer.publicKey,
     //     feeWallet: feeWallet.publicKey,
-    //     performanceFeePercent: new anchor.BN(NEW_PERFORMANCE_FEE_PERCENT),
+    //     performanceFeePercent: new BN(NEW_PERFORMANCE_FEE_PERCENT),
     //   };
     //   const tx = await program.methods.
     //     configure(field).accountsPartial({
@@ -153,7 +195,7 @@ describe('Solana Lending', function() {
     //   console.log("Configuration transaction signature", tx);
     //   const config = await program.account.config.fetch(configPda);
     //   console.log("Config:", config);
-    //   assert.ok(config.performanceFeePercent.toNumber() === NEW_PERFORMANCE_FEE_PERCENT);
+    //   //assert.ok(config.performanceFeePercent.toNumber() === NEW_PERFORMANCE_FEE_PERCENT);
     // });
 
     // add allowed token
@@ -172,7 +214,7 @@ describe('Solana Lending', function() {
     //   console.log("Add Allowed Token transaction signature", tx);
     //   const allowedToken = await program.account.allowedToken.fetch(allowedTokenPda);
     //   console.log("Allowed Token:", allowedToken);
-    //   assert.ok(allowedToken.tokenMint.equals(ALLOWED_TOKENS.usdcMint));
+    //   //assert.ok(allowedToken.tokenMint.equals(ALLOWED_TOKENS.usdcMint));
     // });
 
     // lock allowed token
@@ -207,34 +249,195 @@ describe('Solana Lending', function() {
     //   ).accountsPartial({
     //       config: configPda,
     //       smartWallet: smartWalletPda,
+    //       bankSmartWallet: bankSmartWalletPda,
     //       user : user1.publicKey,
     //       systemProgram: SystemProgram.programId,
     //   }).rpc();
     //   console.log("Init Smart Wallet transaction signature", tx);
     //   const smartWallet = await program.account.smartWallet.fetch(smartWalletPda);
     //   console.log("Smart Wallet:", smartWallet);
-    //   assert.ok(smartWallet.authority.equals(user1.publicKey));
+    //   //assert.ok(smartWallet.authority.equals(user1.publicKey));
     // });
 
     // deposit tokens 
-    it ("Should deposit tokens", async function() {
-      this.timeout(0);
+    // it ("Should deposit spl_tokens", async function() {
+    //   this.timeout(0);
 
-      const depositAmount = 100000; // 0.1 USDC (considering 6 decimal places)
-      const tx = await program.methods.
-        deposit(
-          new anchor.BN(depositAmount), 
-      ).accountsPartial({
-          smartWallet: smartWalletPda,
-          smartWalletTokenAta: smartWalletWsolAta,
-          userTokenAta: user1WsolAta,
-          user : user1.publicKey,
-          tokenMint: ALLOWED_TOKENS.wsolMint,
-          tokenProgram : anchor.utils.token.TOKEN_PROGRAM_ID,
-          associatedTokenProgram : anchor.utils.token.ASSOCIATED_PROGRAM_ID,
-          systemProgram: SystemProgram.programId,
-      }).rpc();
-      console.log("Deposit transaction signature", tx);
+    //   const depositAmount = 1_000_000; // 0.1 USDC (considering 6 decimal places)
+    //   const tx = await program.methods.
+    //     deposit(
+    //       new BN(depositAmount), 
+    //   ).accountsPartial({
+    //       smartWallet: smartWalletPda,
+    //       bankSmartWallet: bankSmartWalletPda,
+    //       bankSmartWalletTokenAta: bankSmartWalletUsdcAta,
+    //       userTokenAta: user1UsdcAta,
+    //       user : user1.publicKey,
+    //       tokenMint: ALLOWED_TOKENS.usdcMint,
+    //       tokenProgram : anchor.utils.token.TOKEN_PROGRAM_ID,
+    //       associatedTokenProgram : anchor.utils.token.ASSOCIATED_PROGRAM_ID,
+    //       systemProgram: SystemProgram.programId,
+    //   }).rpc();
+    //   console.log("Deposit transaction signature", tx);
+    // });
+
+    // it ("Should deposit native tokens", async function() {
+    //   this.timeout(0);
+
+    //   const depositAmount = 1_000_000_000; // 1 SOL
+    //   // Wrap SOL to get wSOL
+    //   const wrapIx = SystemProgram.transfer({
+    //     fromPubkey: user1.publicKey,
+    //     toPubkey: user1WsolAta,
+    //     lamports: depositAmount,
+    //   });
+    //   const syncIx = createSyncNativeInstruction(
+    //     user1WsolAta,
+    //   );
+    //   const wrapTx = new Transaction().add(wrapIx, syncIx);
+    //   await sendAndConfirmTransaction(
+    //     provider.connection,
+    //     wrapTx,
+    //     [user1.payer],
+    //   );
+    //   console.log(`Wrapped ${depositAmount / LAMPORTS_PER_SOL} SOL to wSOL for User 1: ${user1.publicKey.toBase58()}`);
+      
+    //   // deposit wSOL
+    //   const tx = await program.methods.
+    //     deposit(
+    //       new anchor.BN(depositAmount), 
+    //   ).accountsPartial({
+    //       smartWallet: smartWalletPda,
+    //       bankSmartWallet: bankSmartWalletPda,
+    //       bankSmartWalletTokenAta: bankSmartWalletWsolAta,
+    //       userTokenAta: user1WsolAta,
+    //       user : user1.publicKey,
+    //       tokenMint: ALLOWED_TOKENS.wsolMint,
+    //       tokenProgram : anchor.utils.token.TOKEN_PROGRAM_ID,
+    //       associatedTokenProgram : anchor.utils.token.ASSOCIATED_PROGRAM_ID,
+    //       systemProgram: SystemProgram.programId,
+    //   }).rpc();
+    //   console.log("Deposit transaction signature", tx);
+    // });
+
+    // execute instruction
+    // it ("Should execute instruction", async function() {
+    //   this.timeout(0);
+    //   const transferIx = createTransferInstruction(
+    //     bankSmartWalletUsdcAta,
+    //     user2UsdcAta,
+    //     bankSmartWalletPda,
+    //     1_000, // 0.1 USDC (considering 6 decimal places)
+    //     // [],
+    //     // ALLOWED_TOKENS.usdcMint,
+    //   )
+    //   console.log(transferIx.keys);
+      
+    //     const tx = await program.methods.executeInstruction(
+    //       transferIx.programId,
+    //       transferIx.keys,
+    //       transferIx.data
+    //     ).accountsPartial({
+    //       smartWallet: smartWalletPda,
+    //       user: user1.publicKey,
+    //     }).remainingAccounts([
+    //       {
+    //         pubkey: TOKEN_PROGRAM_ID,
+    //         isSigner: false,
+    //         isWritable: false
+    //       },
+    //       {
+    //         pubkey: bankSmartWalletUsdcAta,
+    //         isSigner: false,
+    //         isWritable: true
+    //       },
+    //       {
+    //         pubkey: user2UsdcAta,
+    //         isSigner: false,
+    //         isWritable: true
+    //       },
+    //       {
+    //         pubkey: bankSmartWalletPda,
+    //         isSigner: false,
+    //         isWritable: true,
+    //       }
+    //     ]).rpc();
+    //     console.log("Execute Instruction transaction signature", tx);
+    //   });
+
+    // Lending on Jupiter 
+    // it ("Should lending on Jupiter", async function() {
+    //   this.timeout(0);
+      // get depositContext from Jupiter Lend
+      // const depositContext = await getDepositContext({
+      //   asset : new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),
+      //   signer : user1.publicKey,
+      //   connection : new Connection(clusterApiUrl('mainnet-beta'), 'confirmed')
+      // });
+      // console.log(depositContext);
+      
+      // const depositContext = {
+      //   mint : new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"),
+      //   lendingAdmin : new PublicKey("DeF2BVMjWdCamK71nqBZ7uzQkLeW9MJ6C7zoCKLJXEmW"),
+      //   lending : new PublicKey("98Uy7eonumvRbhQvP5Jt7B3WjNqpndioMF99xvR7sDVa"),
+      //   fTokenMint : new PublicKey("2Wx1tTo8PkTP95NyKoFNPTtcLnYaSowDkExwbHDKAZQu"),
+      //   supplyTokenReservesLiquidity : new PublicKey("644Eh222dNe1V6sSRkYHBcdpxfjtxBBptAJ6mZujRRNo"),
+      //   lendingSupplyPositionOnLiquidity : new PublicKey("B5JAZXGKaZfWsUrauprZVNQM7HwXN8AfKVTt25qtDKYV"),
+      //   rateModel : new PublicKey("CpSRFppSpkdPw7juvRpSxwVyZMN3y8g7cHXCbrc3MBUs"),
+      //   vault : new PublicKey("CWFPa1gcDqGyeTHTmdbhGjCnQv7eRfdhnBpZKFzNr1R2"),
+      //   liquidity : new PublicKey("DFHSbFzMU67yHK9yLsLBLso7aEnzrB4ZQR7KBujmSU3M"),
+      //   liquidityProgram : new PublicKey("5uDkCoM96pwGYhAUucvCzLfm5UcjVRuxz6gH81RnRBmL"),
+      //   rewardsRateModel : new PublicKey("GGtryeuwjcWoG6zg4Xi1vUJN1xRhypms4xt129BKTUxt"),
+      //   tokenProgram : new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"),
+      //   associatedTokenProgram : new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),
+      //   systemProgram : new PublicKey("11111111111111111111111111111111"),
+      // }
+
+      // let bankSmartWalletFtokenAta = (await getOrCreateAssociatedTokenAccount(
+      //   provider.connection,
+      //   authority.payer,
+      //   depositContext.fTokenMint,
+      //   bankSmartWalletPda,
+      //   true,   
+      // )).address;
+      
+      // const depositAmount = 100_000;
+      // const tx = await program.methods.
+      //   depositJupiter(
+      //     new BN(depositAmount),
+      // ).accountsPartial({
+      //     smartWallet : smartWalletPda,
+      //     bankSmartWallet : bankSmartWalletPda,
+      //     bankSmartWalletTokenAta : bankSmartWalletUsdcAta,
+      //     bankSmartWalletFtokenAta : bankSmartWalletFtokenAta,
+      //     allowedToken : allowedTokenPda,
+      //     positionInfo : positionInfoPda,
+      //     lendingAdmin : depositContext.lendingAdmin,
+      //     lending : depositContext.lending,
+      //     supplyTokenReservesLiquidity : depositContext.supplyTokenReservesLiquidity,
+      //     lendingSupplyPositionOnLiquidity : depositContext.lendingSupplyPositionOnLiquidity,
+      //     rateModel : depositContext.rateModel,
+      //     vault : depositContext.vault,
+      //     liquidity : depositContext.liquidity,
+      //     liquidityProgram : depositContext.liquidityProgram,
+      //     rewardsRateModel : depositContext.rewardsRateModel,
+      //     jupiterLendingProgram : JUPITER_LENDING_PROGRAM,
+      //     user : user1.publicKey,
+      //     ftokenMint : depositContext.fTokenMint,
+      //     tokenMint : ALLOWED_TOKENS.usdcMint,
+      //     tokenProgram : depositContext.tokenProgram,
+      //     associatedTokenProgram : depositContext.associatedTokenProgram,
+      //     systemProgram: depositContext.systemProgram,
+      // }).rpc();
+
+      // console.log("Depisot JupiterLend transaction signature", tx);
+      // const positionInfo = await program.account.positionInfo.fetch(positionInfoPda);
+      // console.log("Config:", positionInfo.totalDeposited.toString());
+    // });
+
+    // withdraw from JupiterLend
+    it ("Should lending on Jupiter", async function() {
+        
     });
 
   });

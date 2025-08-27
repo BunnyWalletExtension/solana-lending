@@ -1,6 +1,6 @@
-use anchor_lang::prelude::*;
+use anchor_lang::{prelude::*, system_program};
 use crate::{
-    constants::{CONFIG_SEED, SMART_WALLET_SEED},
+    constants::{BANK_SMART_WALLET_SEED, CONFIG_SEED, SMART_WALLET_SEED},
     states::{Config, SmartWallet},
 };
 
@@ -21,6 +21,17 @@ pub struct InitSmartWallet<'info> {
     )]
     pub smart_wallet: Account<'info, SmartWallet>,
 
+    ///CHECK:
+    #[account(
+        init, 
+        payer = user,
+        space = 0,
+        seeds = [BANK_SMART_WALLET_SEED, user.key().as_ref()],
+        bump,
+        owner = system_program::ID,
+    )]
+    pub bank_smart_wallet: UncheckedAccount<'info>,
+
     #[account(mut)]
     pub user: Signer<'info>,
     pub system_program: Program<'info, System>,
@@ -36,6 +47,7 @@ pub fn init_smart_wallet(
     // Initialize the smart wallet state
     smart_wallet.authority = user.key();
     smart_wallet.agent = config.bot_server.key(); 
+    smart_wallet.bump = ctx.bumps.bank_smart_wallet;
 
     msg!("Smart wallet initialized for user: {}", user.key());
 

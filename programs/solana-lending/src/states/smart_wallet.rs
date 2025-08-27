@@ -4,4 +4,5 @@ use anchor_lang::prelude::*;
 pub struct SmartWallet {
     pub authority: Pubkey,
     pub agent : Pubkey,
+    pub bump: u8,
 }

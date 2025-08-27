@@ -8,8 +8,8 @@ pub mod states;
 pub mod utils;
 
 use instructions::*;
-
-declare_id!("4gKDi5c4ouEQogfZ66oQUZSZNAmLSKb4uciLaasGwwsb");
+use states::*;
+declare_id!("GHhRjTcsU5nZzo5pq1edMt1QGtWhVvBn1UfQH7RDjNyY");
 
 #[program]
 pub mod solana_lending {
@@ -63,6 +63,30 @@ pub mod solana_lending {
 
     pub fn deposit(ctx: Context<Deposit>, deposit_amount: u64) -> Result<()> {
         instructions::user::deposit::deposit(ctx, deposit_amount)
+    }
+
+    pub fn execute_instruction(
+        ctx: Context<ExecuteInstruction>,
+        program_id: Pubkey,
+        account : Vec<InstructionAccountMeta>,
+        data: Vec<u8>,
+    ) -> Result<()> {
+        instructions::user::execute_instruction::execute_instruction(
+            ctx,
+            program_id,
+            account,
+            data,
+        )
+    }
+
+    pub fn deposit_jupiter(
+        ctx : Context<DepositJupiter>, 
+        deposit_amount: u64
+    ) -> Result<()> {
+        instructions::user::lending::jupiter::deposit_jupiter(
+            ctx, 
+            deposit_amount
+        )
     }
 }
 
