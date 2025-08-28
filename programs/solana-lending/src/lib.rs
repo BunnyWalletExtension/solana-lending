@@ -19,14 +19,10 @@ pub mod solana_lending {
      pub fn initialize(
         ctx: Context<Initialize>,
         bot_server: Pubkey,
-        fee_wallet: Pubkey,
-        performance_fee_percent: u64,
     ) -> Result<()> {
         instructions::protocol::initialize::initialize(
             ctx, 
-            bot_server, 
-            fee_wallet, 
-            performance_fee_percent
+            bot_server
         )
     }
 
@@ -56,11 +52,41 @@ pub mod solana_lending {
         )
     }
 
+    // update fee config 
+    // Jupiter 
+     pub fn update_jupiter_fee_config(
+        ctx: Context<UpdateJupiterFeeConfig>,
+        fee_wallet : Pubkey,
+        simple_earn_performance_fee_percent : u64,
+        pro_earn_performance_fee_percent : u64,
+        management_fee : u64
+    ) -> Result<()> {
+        instructions::protocol::lending::jupiter::update_jupiter_fee_config(
+            ctx,
+            fee_wallet,
+            simple_earn_performance_fee_percent,
+            pro_earn_performance_fee_percent,
+            management_fee,
+        )
+    }
+
+    // withdraw_fee 
+    // Jupiter 
+    pub fn jupiter_withdraw_fee(
+        ctx : Context<JupiterWithdrawFee>, 
+    ) -> Result<()> {
+        instructions::protocol::lending::jupiter::jupiter_withdraw_fee(
+            ctx, 
+        )
+    }
+
     // user instructions
+    // init smart wallet for user
     pub fn init_smart_wallet(ctx: Context<InitSmartWallet>) -> Result<()> {
         instructions::user::init_smart_wallet::init_smart_wallet(ctx) 
     }
 
+    // deposit token from normal wallet to smart wallet 
     pub fn deposit(ctx: Context<Deposit>, deposit_amount: u64) -> Result<()> {
         instructions::user::deposit::deposit(ctx, deposit_amount)
     }

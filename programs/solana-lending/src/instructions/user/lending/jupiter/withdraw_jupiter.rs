@@ -1,6 +1,6 @@
 use anchor_lang::{
     prelude::*, 
-    solana_program::{instruction::Instruction, log, program::invoke_signed}, 
+    solana_program::{instruction::Instruction, program::invoke_signed}, 
     system_program
 };
 use anchor_spl::{
@@ -9,10 +9,11 @@ use anchor_spl::{
     token_interface::{Mint, TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, JUPITER_LENDING_PROGRAM, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, FEE_CONFIG_SEED, JUPITER_LENDING_PROGRAM, JUPITER_LEND_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
+    instructions::JupiterFeeConfig, 
     states::{AllowedToken, Config, PositionInfo, SmartWallet}, 
-    utils::{token_transfer_with_signer}
+    utils::token_transfer_with_signer
 };
 
 #[derive(Accounts)]
@@ -52,8 +53,14 @@ pub struct WithdrawJupiter<'info> {
     )]
     pub bank_smart_wallet_ftoken_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
+    #[account(
+       seeds = [JUPITER_LEND_SEED, FEE_CONFIG_SEED],
+        bump
+    )]
+    pub fee_config: Account<'info, JupiterFeeConfig>, 
+
     ///CHECK:
-    #[account(address = config.fee_wallet)]
+    #[account(address = fee_config.fee_wallet)]
     pub fee_wallet: AccountInfo<'info>,
 
     #[account(
@@ -136,7 +143,8 @@ pub fn withdraw_jupiter (
     ctx : Context<WithdrawJupiter>,
     withdraw_amount : u64,
 ) -> Result<()> {
-    let config = &ctx.accounts.config;
+    //let config = &ctx.accounts.config;
+    let fee_config = &ctx.accounts.fee_config;
     let smart_wallet = &ctx.accounts.smart_wallet;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
     let user = &ctx.accounts.user;
@@ -262,11 +270,11 @@ pub fn withdraw_jupiter (
             .checked_sub(position_info.total_deposited)
             .ok_or(SolanaLendingError::Overflow)?
     };
-    
+
     // calculate and transfer performance fee
-    if config.performance_fee_percent != 0 {
+    if fee_config.simple_earn_performance_fee_percent != 0 {
         let performance_fee = profit
-        .checked_mul(config.performance_fee_percent.into())
+        .checked_mul(fee_config.simple_earn_performance_fee_percent.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 

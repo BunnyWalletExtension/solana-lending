@@ -8,7 +8,8 @@
     "dependencies": {
         "@coral-xyz/anchor": "^0.31.1",
         "@jup-ag/lend": "^0.0.91",
-        "@solana/spl-token": "^0.4.13"
+        "@solana/spl-token": "^0.4.13",
+        "@solendprotocol/solend-sdk": "^0.14.23"
     },
     "devDependencies": {
         "@types/bn.js": "^5.1.0",
