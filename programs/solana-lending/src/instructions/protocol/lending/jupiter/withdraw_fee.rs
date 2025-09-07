@@ -145,9 +145,11 @@ pub fn jupiter_withdraw_fee (
 ) -> Result<()> {
     //let config = &ctx.accounts.config;
     let fee_config = &ctx.accounts.fee_config;
+    let smart_wallet = &ctx.accounts.smart_wallet;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
     let jupiter_lending_program = &ctx.accounts.jupiter_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
+    let user = &ctx.accounts.user;
     let position_info = &mut ctx.accounts.position_info;
    
     // get token balance before withdraw token from Jupiter
@@ -262,10 +264,16 @@ pub fn jupiter_withdraw_fee (
             .ok_or(SolanaLendingError::Overflow)?
     };
 
+    let performance_fee_percent = if smart_wallet.agent == user.key() {
+        fee_config.simple_earn_performance_fee_percent
+    } else {
+        fee_config.pro_earn_performance_fee_percent
+    };
+
     // calculate and transfer performance fee
-    if fee_config.simple_earn_performance_fee_percent != 0 {
+    if performance_fee_percent != 0 {
         let performance_fee = profit
-        .checked_mul(fee_config.simple_earn_performance_fee_percent.into())
+        .checked_mul(performance_fee_percent.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 

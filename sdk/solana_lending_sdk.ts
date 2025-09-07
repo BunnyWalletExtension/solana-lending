@@ -1,10 +1,11 @@
 // import { web3, AnchorProvider, setProvider } from "@project-serum/anchor";
-import { Program, Wallet, AnchorProvider, BN, Instruction } from "@coral-xyz/anchor";
-import { PublicKey, Keypair, Connection, SystemProgram, ComputeBudgetProgram, SYSVAR_RENT_PUBKEY, sendAndConfirmTransaction, TransactionInstruction } from "@solana/web3.js";
+import { Program, AnchorProvider } from "@coral-xyz/anchor";
+import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import type { SolanaLending } from "./protocol/solana_lending/solana_lending.ts";
 import fs from 'fs';
 import path from 'path';
-
+import BN from "bn.js";
+import type { AccountMeta } from "@solana/web3.js";
 import {
     ASSOCIATED_TOKEN_PROGRAM_ID,
     TOKEN_PROGRAM_ID,
@@ -14,9 +15,9 @@ import {
     createSyncNativeInstruction,
     createCloseAccountInstruction,
 } from "@solana/spl-token";
-import { AccountMeta } from "@solana/web3.js";
+import { config } from "process";
 
-const solanaLendingIdl = JSON.parse(fs.readFileSync(path.resolve('./protocol/solana_lending/solana_lending.json'), 'utf-8'));
+const solanaLendingIdl = JSON.parse(fs.readFileSync(path.resolve('./sdk/protocol/solana_lending/solana_lending.json'), 'utf-8'));
 
 const PROGRAM_ID = {
     solanaLending: new PublicKey("Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U"),
@@ -75,7 +76,7 @@ const SOLANA_LENDING_ACCOUNTS = {
     allowedTokenPda : (tokenMint : PublicKey) => 
         PublicKey.findProgramAddressSync(
         [
-            Buffer.from(BANK_SMART_WALLET_SEED), 
+            Buffer.from(ALLOWED_TOKEN_SEED), 
             tokenMint.toBuffer()
         ],
         PROGRAM_ID.solanaLending
@@ -259,26 +260,33 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
 
         //user 
         initSmartWallet: (
-            user : PublicKey,
         ) => solanaLendingProgram.methods.initSmartWallet(
         ).accountsPartial({
             config : SOLANA_LENDING_ACCOUNTS.configPda,
-            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(user),
-            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(user),
-            user : user,
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
+            user : provider.publicKey,
+            systemProgram : SystemProgram.programId,
+        }),
+
+        switchAgent: (
+        ) => solanaLendingProgram.methods.switchAgent(
+        ).accountsPartial({
+            config : SOLANA_LENDING_ACCOUNTS.configPda,
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            user : provider.publicKey,
             systemProgram : SystemProgram.programId,
         }),
 
         deposit: (
-            user : PublicKey,
             tokenMint : PublicKey,
             depositAmount : BN,
         ) => solanaLendingProgram.methods.deposit(
             depositAmount,
         ).accountsPartial({
-            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(user),
-            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(user),
-            user : user, 
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
+            user : provider.publicKey, 
             tokenMint : tokenMint,
             tokenProgram : TOKEN_PROGRAM_ID,
             associatedTokenProgram : ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -289,24 +297,23 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             ix : TransactionInstruction,
         ) => solanaLendingProgram.methods.executeInstruction(
             ix.programId,
-            normalizeRemainingAccounts(ix, SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey)),
+            ix.keys,
             ix.data
         ).accountsPartial({
             smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
             user : provider.publicKey,
-        }),
+        }).remainingAccounts(normalizeRemainingAccounts(ix, SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey))),
 
         userDepositToJupiter: (
-            user : PublicKey,
             tokenMint : PublicKey,
         ) => solanaLendingProgram.methods.userDepositToJupiter(
         ).accountsPartial({
-            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(user),
-            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(user),
-            bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(user, tokenMint, false),
-            bankSmartWalletFtokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(user, JUPITER_LEND_ACCOUNTS.fTokenMint(), false),
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
+            bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, tokenMint, false),
+            bankSmartWalletFtokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, JUPITER_LEND_ACCOUNTS.fTokenMint(), false),
             allowedToken : SOLANA_LENDING_ACCOUNTS.allowedTokenPda(tokenMint),
-            positionInfo : SOLANA_LENDING_ACCOUNTS.positionInfoPda(user, tokenMint),
+            positionInfo : SOLANA_LENDING_ACCOUNTS.positionInfoPda(provider.publicKey, tokenMint),
             lendingAdmin : JUPITER_LEND_ACCOUNTS.lendingAdmin(),
             lending : JUPITER_LEND_ACCOUNTS.lending(),
             supplyTokenReservesLiquidity : JUPITER_LEND_ACCOUNTS.supplyTokenReservesLiquidity(),
@@ -317,7 +324,7 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             liquidityProgram : JUPITER_LEND_ACCOUNTS.liquidityProgram(),
             rewardsRateModel : JUPITER_LEND_ACCOUNTS.rewardsRateModel(),
             jupiterLendingProgram : PROGRAM_ID.jupiterLend,
-            user : user,
+            user : provider.publicKey,
             ftokenMint : JUPITER_LEND_ACCOUNTS.fTokenMint(),
             tokenMint : tokenMint,
             tokenProgram : JUPITER_LEND_ACCOUNTS.tokenProgram(),
@@ -326,22 +333,21 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
         }),
 
         userWithdrawFromJupiter: (
-            user : PublicKey,
             tokenMint : PublicKey,
             withdrawAmount : BN,
         ) => solanaLendingProgram.methods.userWithdrawFromJupiter(
             withdrawAmount,
         ).accountsPartial({
-            config : SOLANA_LENDING_ACCOUNTS.JupiterFeeConfigPda,
-            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(user),
-            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(user),
-            bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(user, tokenMint, false),
-            bankSmartWalletFtokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(user, JUPITER_LEND_ACCOUNTS.fTokenMint(), false),
+            config : SOLANA_LENDING_ACCOUNTS.configPda,
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
+            bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, tokenMint, false),
+            bankSmartWalletFtokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, JUPITER_LEND_ACCOUNTS.fTokenMint(), false),
             feeConfig : SOLANA_LENDING_ACCOUNTS.JupiterFeeConfigPda,
             feeWallet : feeWallet,
             feeWalletTokenAta : SOLANA_LENDING_ACCOUNTS.feeWalletTokenAta(feeWallet, tokenMint, false),
             allowedToken : SOLANA_LENDING_ACCOUNTS.allowedTokenPda(tokenMint),
-            positionInfo : SOLANA_LENDING_ACCOUNTS.positionInfoPda(user, tokenMint),
+            positionInfo : SOLANA_LENDING_ACCOUNTS.positionInfoPda(provider.publicKey, tokenMint),
             lendingAdmin : JUPITER_LEND_ACCOUNTS.lendingAdmin(),
             lending : JUPITER_LEND_ACCOUNTS.lending(),
             supplyTokenReservesLiquidity : JUPITER_LEND_ACCOUNTS.supplyTokenReservesLiquidity(),
@@ -353,7 +359,7 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             liquidityProgram : JUPITER_LEND_ACCOUNTS.liquidityProgram(),
             rewardsRateModel : JUPITER_LEND_ACCOUNTS.rewardsRateModel(),
             jupiterLendingProgram : PROGRAM_ID.jupiterLend,
-            user : user,
+            user : provider.publicKey,
             ftokenMint : JUPITER_LEND_ACCOUNTS.fTokenMint(),
             tokenMint : tokenMint,
             tokenProgram : JUPITER_LEND_ACCOUNTS.tokenProgram(),
@@ -397,7 +403,7 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             tokenMint : PublicKey,
         ) => solanaLendingProgram.methods.botWithdrawFromJupiter(
         ).accountsPartial({
-            config : SOLANA_LENDING_ACCOUNTS.JupiterFeeConfigPda,
+            config : SOLANA_LENDING_ACCOUNTS.configPda,
             smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(user),
             bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(user),
             bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(user, tokenMint, false),
@@ -425,9 +431,6 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             tokenProgram : JUPITER_LEND_ACCOUNTS.tokenProgram(),
             associatedTokenProgram : JUPITER_LEND_ACCOUNTS.associatedTokenProgram(),
             systemProgram : JUPITER_LEND_ACCOUNTS.systemProgram(),
-        })
-
-
-        
+        })  
     }
 }

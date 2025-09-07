@@ -86,6 +86,9 @@ pub mod solana_lending {
         instructions::user::init_smart_wallet::init_smart_wallet(ctx) 
     }
 
+    pub fn switch_agent(ctx: Context<SwichAgent>) -> Result<()> {
+        instructions::user::switch_agent::switch_agent(ctx)
+    }
     // deposit token from normal wallet to smart wallet 
     pub fn deposit(ctx: Context<Deposit>, deposit_amount: u64) -> Result<()> {
         instructions::user::deposit::deposit(ctx, deposit_amount)

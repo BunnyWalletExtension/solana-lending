@@ -499,13 +499,16 @@ describe('Solana Lending', function() {
     //   bankSmartWalletPda,
     //   1,
     // )
-
-    const ix1 = createTransferInstruction(
-      user1UsdcAta,
-      user2UsdcAta,
-      user1.publicKey,
-      1,
-    )
+    console.log(user1UsdcAta);
+    console.log(user2UsdcAta);
+    
+    
+     const ix1 = createTransferInstruction(
+          new PublicKey("CQew5bvLfMyAxwadbgrUULmHURS57EaumXGxHPvPzhmm"),
+          new PublicKey("6kE9iPVAqUAhFyfdyRsLFtSgLUYYCAcNTixfF83kBmCE"),
+          provider.publicKey,
+          1,
+      )
 
     const ix2 = await program1.methods.
       withdraw(
@@ -538,11 +541,11 @@ describe('Solana Lending', function() {
 
       // let remainingAccount2 = normalizeRemainingAccounts(ix, bankSmartWalletPda);
       // console.log(remainingAccount2);
-    console.log(ix1.keys);
-    const tx = new Transaction().add(ix1);
+    // console.log(ix1.keys);
+    // const tx = new Transaction().add(ix1);
 
-    const sig = await provider.sendAndConfirm(tx)
-    console.log("Signature:", sig);
+    // const sig = await provider.sendAndConfirm(tx)
+    // console.log("Signature:", sig);
       // const tx = await program.methods.executeInstruction(
       //     ix1.programId,
       //     ix1.keys,
@@ -553,9 +556,7 @@ describe('Solana Lending', function() {
       //   }).remainingAccounts(normalizeRemainingAccounts(ix1, bankSmartWalletPda))
       //   .signers([authority.payer])
       //   .rpc();
-      //(await tx).feePayer = bankSmartWalletPda;
-      //const sig = await connection.sendRawTransaction(tx.serialize());
-      //console.log("Execute Instruction transaction signature", sig);
+      // console.log("Execute Instruction transaction signature", tx);
     }); 
   //   it ("Should execute instruction", async function() {
   //     this.timeout(0);
@@ -680,73 +681,76 @@ describe('Solana Lending', function() {
     // });
 
     // withdraw from JupiterLend
-    // it ("Should lending on Jupiter", async function() {
-    //   this.timeout(0);
-    //   const withdrawContext = {
-    //     mint : new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"),
-    //     lendingAdmin : new PublicKey("DeF2BVMjWdCamK71nqBZ7uzQkLeW9MJ6C7zoCKLJXEmW"),
-    //     lending : new PublicKey("98Uy7eonumvRbhQvP5Jt7B3WjNqpndioMF99xvR7sDVa"),
-    //     fTokenMint : new PublicKey("2Wx1tTo8PkTP95NyKoFNPTtcLnYaSowDkExwbHDKAZQu"),
-    //     supplyTokenReservesLiquidity : new PublicKey("644Eh222dNe1V6sSRkYHBcdpxfjtxBBptAJ6mZujRRNo"),
-    //     lendingSupplyPositionOnLiquidity : new PublicKey("B5JAZXGKaZfWsUrauprZVNQM7HwXN8AfKVTt25qtDKYV"),
-    //     rateModel : new PublicKey("CpSRFppSpkdPw7juvRpSxwVyZMN3y8g7cHXCbrc3MBUs"),
-    //     vault : new PublicKey("CWFPa1gcDqGyeTHTmdbhGjCnQv7eRfdhnBpZKFzNr1R2"),
-    //     claimAccount : new PublicKey("dUnUR9XxaVWZo5FUi5DGqsMWfAzYPdtgkuiDbPLLtYX"), ////
-    //     liquidity : new PublicKey("DFHSbFzMU67yHK9yLsLBLso7aEnzrB4ZQR7KBujmSU3M"),
-    //     liquidityProgram : new PublicKey("5uDkCoM96pwGYhAUucvCzLfm5UcjVRuxz6gH81RnRBmL"),
-    //     rewardsRateModel : new PublicKey("GGtryeuwjcWoG6zg4Xi1vUJN1xRhypms4xt129BKTUxt"),
-    //     tokenProgram : new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"),
-    //     associatedTokenProgram : new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),
-    //     systemProgram : new PublicKey("11111111111111111111111111111111"),
-    //   }
+    it ("Should lending on Jupiter", async function() {
+      this.timeout(0);
+      //const info 
+      const withdrawContext = {
+        mint : new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"),
+        lendingAdmin : new PublicKey("DeF2BVMjWdCamK71nqBZ7uzQkLeW9MJ6C7zoCKLJXEmW"),
+        lending : new PublicKey("98Uy7eonumvRbhQvP5Jt7B3WjNqpndioMF99xvR7sDVa"),
+        fTokenMint : new PublicKey("2Wx1tTo8PkTP95NyKoFNPTtcLnYaSowDkExwbHDKAZQu"),
+        supplyTokenReservesLiquidity : new PublicKey("644Eh222dNe1V6sSRkYHBcdpxfjtxBBptAJ6mZujRRNo"),
+        lendingSupplyPositionOnLiquidity : new PublicKey("B5JAZXGKaZfWsUrauprZVNQM7HwXN8AfKVTt25qtDKYV"),
+        rateModel : new PublicKey("CpSRFppSpkdPw7juvRpSxwVyZMN3y8g7cHXCbrc3MBUs"),
+        vault : new PublicKey("CWFPa1gcDqGyeTHTmdbhGjCnQv7eRfdhnBpZKFzNr1R2"),
+        claimAccount : new PublicKey("dUnUR9XxaVWZo5FUi5DGqsMWfAzYPdtgkuiDbPLLtYX"), ////
+        liquidity : new PublicKey("DFHSbFzMU67yHK9yLsLBLso7aEnzrB4ZQR7KBujmSU3M"),
+        liquidityProgram : new PublicKey("5uDkCoM96pwGYhAUucvCzLfm5UcjVRuxz6gH81RnRBmL"),
+        rewardsRateModel : new PublicKey("GGtryeuwjcWoG6zg4Xi1vUJN1xRhypms4xt129BKTUxt"),
+        tokenProgram : new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"),
+        associatedTokenProgram : new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),
+        systemProgram : new PublicKey("11111111111111111111111111111111"),
+      }
 
-    //   let bankSmartWalletFtokenAta = (await getOrCreateAssociatedTokenAccount(
-    //     provider.connection,
-    //     authority.payer,
-    //     withdrawContext.fTokenMint,
-    //     bankSmartWalletPda,
-    //     true,   
-    //   )).address;
-    //   try {
-    //     const withdrawAmount = 80_000;
-    //     const tx = await program.methods.
-    //       userWithdrawFromJupiter(
-    //         new BN(withdrawAmount),
-    //     ).accountsPartial({
-    //         config : configPda,
-    //         smartWallet : smartWalletPda,
-    //         bankSmartWallet : bankSmartWalletPda,
-    //         bankSmartWalletTokenAta : bankSmartWalletUsdcAta,
-    //         bankSmartWalletFtokenAta : bankSmartWalletFtokenAta,
-    //         feeWallet : JUPITER_FEE_WALLET,
-    //         feeWalletTokenAta : feeWalletUsdcAta,
-    //         allowedToken : allowedTokenPda,
-    //         positionInfo : positionInfoPda,
-    //         lendingAdmin : withdrawContext.lendingAdmin,
-    //         lending : withdrawContext.lending,
-    //         supplyTokenReservesLiquidity : withdrawContext.supplyTokenReservesLiquidity,
-    //         lendingSupplyPositionOnLiquidity : withdrawContext.lendingSupplyPositionOnLiquidity,
-    //         rateModel : withdrawContext.rateModel,
-    //         vault : withdrawContext.vault,
-    //         claimAccount : withdrawContext.claimAccount,
-    //         liquidity : withdrawContext.liquidity,
-    //         liquidityProgram : withdrawContext.liquidityProgram,
-    //         rewardsRateModel : withdrawContext.rewardsRateModel,
-    //         jupiterLendingProgram : JUPITER_LENDING_PROGRAM,
-    //         user : user1.publicKey,
-    //         ftokenMint : withdrawContext.fTokenMint,
-    //         tokenMint : ALLOWED_TOKENS.usdcMint,
-    //         tokenProgram : withdrawContext.tokenProgram,
-    //         associatedTokenProgram : withdrawContext.associatedTokenProgram,
-    //         systemProgram: withdrawContext.systemProgram,
-    //     }).rpc();
-    //     console.log("Withdraw JupiterLend transaction signature", tx);
-    //   } catch (err) {
-    //     const logs = err.logs ?? err.error?.logs;
-    //     console.log("🧾 Error logs:", logs);
-    //     throw err;
-    //   }
-    // });
+      let bankSmartWalletFtokenAta = (await getOrCreateAssociatedTokenAccount(
+        provider.connection,
+        authority.payer,
+        withdrawContext.fTokenMint,
+        bankSmartWalletPda,
+        true,   
+      )).address;
+      try {
+        const withdrawAmount = 80_000;
+        const tx = await program.methods.
+          botWithdrawFromJupiter(
+            // new BN(withdrawAmount),
+        ).accountsPartial({
+            config : configPda,
+            smartWallet : smartWalletPda,
+            bankSmartWallet : bankSmartWalletPda,
+            bankSmartWalletTokenAta : bankSmartWalletUsdcAta,
+            bankSmartWalletFtokenAta : bankSmartWalletFtokenAta,
+            feeConfig : JupiterFeeConfigPda,
+            feeWallet : JUPITER_FEE_WALLET,
+            feeWalletTokenAta : feeWalletUsdcAta,
+            allowedToken : allowedTokenPda,
+            positionInfo : positionInfoPda,
+            lendingAdmin : withdrawContext.lendingAdmin,
+            lending : withdrawContext.lending,
+            supplyTokenReservesLiquidity : withdrawContext.supplyTokenReservesLiquidity,
+            lendingSupplyPositionOnLiquidity : withdrawContext.lendingSupplyPositionOnLiquidity,
+            rateModel : withdrawContext.rateModel,
+            vault : withdrawContext.vault,
+            claimAccount : withdrawContext.claimAccount,
+            liquidity : withdrawContext.liquidity,
+            liquidityProgram : withdrawContext.liquidityProgram,
+            rewardsRateModel : withdrawContext.rewardsRateModel,
+            jupiterLendingProgram : JUPITER_LENDING_PROGRAM,
+            bot : user1.publicKey,
+            user : user1.publicKey,
+            ftokenMint : withdrawContext.fTokenMint,
+            tokenMint : ALLOWED_TOKENS.usdcMint,
+            tokenProgram : withdrawContext.tokenProgram,
+            associatedTokenProgram : withdrawContext.associatedTokenProgram,
+            systemProgram: withdrawContext.systemProgram,
+        }).rpc();
+        console.log("Withdraw JupiterLend transaction signature", tx);
+      } catch (err) {
+        const logs = err.logs ?? err.error?.logs;
+        console.log("🧾 Error logs:", logs);
+        throw err;
+      }
+    });
 
     // withdraw from JupiterLend
     // it ("Should lending on Jupiter", async function() {

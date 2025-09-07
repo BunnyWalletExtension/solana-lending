@@ -2206,6 +2206,78 @@ export type SolanaLending = {
       ]
     },
     {
+      "name": "switchAgent",
+      "discriminator": [
+        227,
+        217,
+        169,
+        34,
+        47,
+        137,
+        61,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  67,
+                  79,
+                  78,
+                  70,
+                  73,
+                  71
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smartWallet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "updateJupiterFeeConfig",
       "discriminator": [
         146,

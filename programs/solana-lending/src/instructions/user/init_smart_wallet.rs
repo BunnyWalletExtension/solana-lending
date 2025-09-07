@@ -40,13 +40,12 @@ pub struct InitSmartWallet<'info> {
 pub fn init_smart_wallet(
     ctx: Context<InitSmartWallet>,
 ) -> Result<()> {
-    let config = &ctx.accounts.config;
     let smart_wallet = &mut ctx.accounts.smart_wallet;
     let user = &ctx.accounts.user;
 
     // Initialize the smart wallet state
     smart_wallet.authority = user.key();
-    smart_wallet.agent = config.bot_server.key(); 
+    smart_wallet.agent = user.key(); 
     smart_wallet.bump = ctx.bumps.bank_smart_wallet;
 
     msg!("Smart wallet initialized for user: {}", user.key());

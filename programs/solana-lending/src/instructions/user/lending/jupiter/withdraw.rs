@@ -126,6 +126,7 @@ pub struct UserWithdrawFromJupiter<'info> {
 
     #[account(mut)]
     pub user: Signer<'info>,
+    
     #[account(mut)]
     pub ftoken_mint: InterfaceAccount<'info, Mint>,
     pub token_mint: InterfaceAccount<'info, Mint>,

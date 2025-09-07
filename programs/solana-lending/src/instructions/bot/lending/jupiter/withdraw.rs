@@ -129,7 +129,7 @@ pub struct BotWithdrawFromJupiter<'info> {
     ///CHECK:
     #[account(mut)]
     pub user: AccountInfo<'info>,
-
+    
     #[account(mut)]
     pub ftoken_mint: InterfaceAccount<'info, Mint>,
     pub token_mint: InterfaceAccount<'info, Mint>,
@@ -271,9 +271,9 @@ pub fn withdraw (
     };
 
     // calculate and transfer performance fee
-    if fee_config.simple_earn_performance_fee_percent != 0 {
+    if fee_config.pro_earn_performance_fee_percent != 0 {
         let performance_fee = profit
-        .checked_mul(fee_config.simple_earn_performance_fee_percent.into())
+        .checked_mul(fee_config.pro_earn_performance_fee_percent.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 

@@ -1,0 +1,124 @@
+import * as anchor from "@coral-xyz/anchor";
+import { PublicKey, Keypair, Connection, ComputeBudgetProgram } from "@solana/web3.js";
+
+import { SOLANA_LENDING_PROGRAM } from "/Users/mac/Desktop/BunnyWallet/Solana/solana-lending/sdk/solana_lending_sdk.ts"
+import { createAssociatedTokenAccount, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createTransferInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { BN } from "bn.js";
+import { program } from "@coral-xyz/anchor/dist/cjs/native/system.js";
+import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils/index.js";
+
+let provider = anchor.AnchorProvider.env();
+const solanaLendingProgram = SOLANA_LENDING_PROGRAM(provider);
+const ALLOWED_TOKENS = {
+    usdcMint : new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"), 
+    wsolMint : new PublicKey("So11111111111111111111111111111111111111112"),
+  };
+async function main() {
+
+    const increase_priority = ComputeBudgetProgram.setComputeUnitPrice({
+        microLamports: 200_000
+    })
+
+    // const field: any = {
+    //     botServer : provider.publicKey,
+    //     feeWallet : provider.publicKey,
+    //   };
+    // const config_tx = await solanaLendingProgram.configure(
+    //     field
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(config_tx);
+    
+    // const addAllowedToken_tx = await solanaLendingProgram.addAllowedToken(
+    //     new PublicKey("So11111111111111111111111111111111111111112")
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(addAllowedToken_tx);
+
+    // const lockAllowedToken = await solanaLendingProgram.lockAllowedToken(
+    //     new PublicKey("So11111111111111111111111111111111111111112"),
+    //     true
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(lockAllowedToken);
+    
+    // const updateJupiterFeeConfig_tx = await solanaLendingProgram.updateJupiterFeeConfig(
+    //     new BN(500),
+    //     new BN(1000),
+    //     new BN(0)
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(updateJupiterFeeConfig_tx);
+
+     // const initSmartWallet_tx = await solanaLendingProgram.initSmartWallet(
+    //     new PublicKey("2rBBY4bkz2xNazEGa1HAaQ6KvVVjT7Ajto1Y2BHkP7x5")
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(initSmartWallet_tx);
+
+    // const deposit_tx = await solanaLendingProgram.deposit(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint,
+    //     new BN(1000)
+
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(deposit_tx);
+
+    // const ix = createTransferInstruction(
+    //     new PublicKey("CQew5bvLfMyAxwadbgrUULmHURS57EaumXGxHPvPzhmm"),
+    //     new PublicKey("6kE9iPVAqUAhFyfdyRsLFtSgLUYYCAcNTixfF83kBmCE"),
+    //     provider.publicKey,
+    //     1,
+    // )
+    // const executeInstruction_tx = await solanaLendingProgram.executeInstruction(
+    //     ix
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(executeInstruction_tx);
+    // console.log("11");
+    
+    // const userDepositToJupiter_tx = await solanaLendingProgram.userDepositToJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(userDepositToJupiter_tx);
+
+    // const userWithdrawFromJupiter = await solanaLendingProgram.userWithdrawFromJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint,
+    //     new BN(10)
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(userWithdrawFromJupiter);
+
+    // const botDepositToJupiter_tx = await solanaLendingProgram.botDepositToJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botDepositToJupiter_tx);
+
+    // const botWithdrawFromJupiter_tx = await solanaLendingProgram.botWithdrawFromJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botWithdrawFromJupiter_tx);
+    
+    // const switchAgent_tx = await solanaLendingProgram.switchAgent(
+    // ).preInstructions([increase_priority]).rpc()
+
+    // console.log(switchAgent_tx);
+    
+    // try {
+    //      const botWithdrawFromJupiter_tx = await solanaLendingProgram.botWithdrawFromJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botWithdrawFromJupiter_tx);
+
+    //     } catch (err: any) {
+    //     console.error("❌ InitSmartWallet failed:", err);
+    //     if (err.logs) {
+    //         console.error("Program logs:", err.logs);
+    //     }
+    //     if (err.error && err.error.errorMessage) {
+    //         console.error("Anchor Error:", err.error.errorMessage);
+    //     }
+    //     throw err;
+    // }
+    
+}
+
+main()
