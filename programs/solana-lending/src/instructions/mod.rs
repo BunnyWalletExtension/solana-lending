@@ -1,7 +1,7 @@
-pub mod agent;
+pub mod bot;
 pub mod protocol;
 pub mod user;
 
-pub use agent::*;
+pub use bot::*;
 pub use protocol::*;
 pub use user::*;

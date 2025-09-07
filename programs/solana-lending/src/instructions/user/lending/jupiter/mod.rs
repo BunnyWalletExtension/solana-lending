@@ -1,5 +1,5 @@
-pub mod deposit_jupiter;
-pub mod withdraw_jupiter;
+pub mod deposit;
+pub mod withdraw;
 
-pub use deposit_jupiter::*;
-pub use withdraw_jupiter::*;
+pub use deposit::*;
+pub use withdraw::*;

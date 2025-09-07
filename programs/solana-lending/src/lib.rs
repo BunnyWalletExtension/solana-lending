@@ -9,7 +9,7 @@ pub mod utils;
 
 use instructions::*;
 use states::*;
-declare_id!("GHhRjTcsU5nZzo5pq1edMt1QGtWhVvBn1UfQH7RDjNyY");
+declare_id!("Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U");
 
 #[program]
 pub mod solana_lending {
@@ -19,10 +19,12 @@ pub mod solana_lending {
      pub fn initialize(
         ctx: Context<Initialize>,
         bot_server: Pubkey,
+        fee_wallet: Pubkey,
     ) -> Result<()> {
         instructions::protocol::initialize::initialize(
             ctx, 
-            bot_server
+            bot_server,
+            fee_wallet
         )
     }
 
@@ -56,14 +58,12 @@ pub mod solana_lending {
     // Jupiter 
      pub fn update_jupiter_fee_config(
         ctx: Context<UpdateJupiterFeeConfig>,
-        fee_wallet : Pubkey,
         simple_earn_performance_fee_percent : u64,
         pro_earn_performance_fee_percent : u64,
         management_fee : u64
     ) -> Result<()> {
         instructions::protocol::lending::jupiter::update_jupiter_fee_config(
             ctx,
-            fee_wallet,
             simple_earn_performance_fee_percent,
             pro_earn_performance_fee_percent,
             management_fee,
@@ -105,23 +105,38 @@ pub mod solana_lending {
         )
     }
 
-    pub fn deposit_jupiter(
-        ctx : Context<DepositJupiter>, 
-        deposit_amount: u64
+    pub fn user_deposit_to_jupiter(
+        ctx : Context<UserDepositToJupiter>, 
     ) -> Result<()> {
-        instructions::user::lending::jupiter::deposit_jupiter(
+        instructions::user::lending::jupiter::deposit(
             ctx, 
-            deposit_amount
         )
     }
 
-    pub fn withdraw_jupiter(
-        ctx : Context<WithdrawJupiter>, 
+    pub fn user_withdraw_from_jupiter(
+        ctx : Context<UserWithdrawFromJupiter>, 
         withdraw_amount: u64
     ) -> Result<()> {
-        instructions::user::lending::jupiter::withdraw_jupiter(
+        instructions::user::lending::jupiter::withdraw(
             ctx, 
             withdraw_amount
+        )
+    }
+
+    // bot instrucstion 
+    pub fn bot_deposit_to_jupiter(
+        ctx : Context<BotDepositToJupiter>, 
+    ) -> Result<()> {
+        instructions::bot::lending::jupiter::deposit(
+            ctx, 
+        )
+    }
+
+    pub fn bot_withdraw_from_jupiter(
+        ctx : Context<BotWithdrawFromJupiter>, 
+    ) -> Result<()> {
+        instructions::bot::lending::jupiter::withdraw(
+            ctx, 
         )
     }
 }

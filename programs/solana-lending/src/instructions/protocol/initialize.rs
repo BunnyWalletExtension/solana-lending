@@ -24,12 +24,14 @@ pub struct Initialize<'info> {
 pub fn initialize (
     ctx: Context<Initialize>,  
     bot_server: Pubkey, 
+    fee_wallet: Pubkey,
 ) -> Result<()> {
     
     let config = &mut ctx.accounts.config;
     config.authority = ctx.accounts.authority.key();
     
     config.bot_server = bot_server;
+    config.fee_wallet = fee_wallet;
 
     msg!("Vault initialized",);
 

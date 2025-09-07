@@ -4,4 +4,5 @@ use anchor_lang::prelude::*;
 pub struct Config {
     pub authority: Pubkey,
     pub bot_server: Pubkey,
+    pub fee_wallet: Pubkey,
 }

@@ -21,6 +21,7 @@ pub struct Configure<'info> {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub struct ConfigureField {
     bot_server: Option<Pubkey>,
+    fee_wallet: Pubkey,
 }
 
 pub fn configure(
