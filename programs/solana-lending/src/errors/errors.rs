@@ -32,4 +32,7 @@ pub enum SolanaLendingError {
     #[msg("CPI call to Jupiter Lending Program failed.")]
     CpiToJupiterLendingProgramFailed,
 
+    #[msg("CPI call to Save Lending Program failed.")]
+    CpiToSaveLendingProgramFailed,
+
 }

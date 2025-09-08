@@ -10,3 +10,6 @@ pub const FEE_CONFIG_SEED : &[u8] = b"FEE_CONFIG";
 // Jupiter
 pub const JUPITER_LEND_SEED : &[u8] = b"JUPITER_LEND";
 pub const JUPITER_LENDING_PROGRAM : Pubkey = pubkey!("7tjE28izRUjzmxC1QNXnNwcc4N82CNYCexf3k8mw67s3");
+// Save
+pub const SAVE_LEND_SEED : &[u8] = b"SAVE_LEND";
+pub const SAVE_LENDING_PROGRAM : Pubkey = pubkey!("ALend7Ketfx5bxh6ghsCDXAoDrhvEmsXT3cynB6aPLgx");

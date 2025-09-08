@@ -70,12 +70,36 @@ pub mod solana_lending {
         )
     }
 
+    // Save 
+     pub fn update_save_fee_config(
+        ctx: Context<UpdateSaveFeeConfig>,
+        simple_earn_performance_fee_percent : u64,
+        pro_earn_performance_fee_percent : u64,
+        management_fee : u64
+    ) -> Result<()> {
+        instructions::protocol::lending::save::update_save_fee_config(
+            ctx,
+            simple_earn_performance_fee_percent,
+            pro_earn_performance_fee_percent,
+            management_fee,
+        )
+    }
+
     // withdraw_fee 
     // Jupiter 
     pub fn jupiter_withdraw_fee(
         ctx : Context<JupiterWithdrawFee>, 
     ) -> Result<()> {
         instructions::protocol::lending::jupiter::jupiter_withdraw_fee(
+            ctx, 
+        )
+    }
+
+    // Save 
+     pub fn save_withdraw_fee(
+        ctx : Context<SaveWithdrawFee>, 
+    ) -> Result<()> {
+        instructions::protocol::lending::save::save_withdraw_fee(
             ctx, 
         )
     }
@@ -126,6 +150,22 @@ pub mod solana_lending {
         )
     }
 
+    pub fn user_deposit_to_save(
+        ctx : Context<UserDepositToSave>
+    ) -> Result<()> {
+        instructions::user::lending::save::deposit(
+            ctx,
+        )
+    }
+
+    pub fn user_withdraw_from_save(
+        ctx : Context<UserWithdrawFromSave>
+    ) -> Result<()> {
+        instructions::user::lending::save::withdraw(
+            ctx,
+        )
+    }
+    
     // bot instrucstion 
     pub fn bot_deposit_to_jupiter(
         ctx : Context<BotDepositToJupiter>, 
