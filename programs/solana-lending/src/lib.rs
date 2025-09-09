@@ -165,11 +165,9 @@ pub mod solana_lending {
 
     pub fn user_withdraw_from_jupiter(
         ctx : Context<UserWithdrawFromJupiter>, 
-        withdraw_amount: u64
     ) -> Result<()> {
         instructions::user::lending::jupiter::withdraw(
             ctx, 
-            withdraw_amount
         )
     }
 

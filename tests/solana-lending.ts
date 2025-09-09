@@ -969,11 +969,11 @@ describe('Solana Lending', function() {
       // console.log("Deposit discriminator (hex):", depositDisc.toString("hex"));
       // console.log("Deposit discriminator (base58):", bs58.encode(depositDisc).toString());
 
-      const data = "138e644100000000";
-      const data2 = "f223c68952e1f2b6"
-      const decoded = decodeU64LE(data);
+      // const data = "138e644100000000";
+      // const data2 = "f223c68952e1f2b6"
+      // const decoded = decodeU64LE(data);
 
-      console.log(decoded.toString()); 
+      // console.log(decoded.toString()); 
 
       // const hex = "04";
       // const bytes = Buffer.from(hex, "hex"); // Uint8Array
@@ -984,30 +984,30 @@ describe('Solana Lending', function() {
         //console.log("Bytes:", decoded);
         //console.log("Hex:", Buffer.from(decoded).toString("hex"));
 
-      const depositAmount = 100_000;
-      const tx = await program.methods.
-        userDepositToSave(
-          // new BN(depositAmount),
-      ).accountsPartial({
-          smartWallet : smartWalletPda,
-          bankSmartWallet : bankSmartWalletPda,
-          bankSmartWalletTokenAta : bankSmartWalletWsolAta,
-          bankSmartWalletCtokenAta : bankSmartWalletCsolAta,
-          allowedToken : allowedWsolPda,
-          positionInfo : wsolPositionInfoPda,
-          reserveAccount : new PublicKey("5VVLD7BQp8y3bTgyF5ezm1ResyMTR3PhYsT4iHFU8Sxz"),
-          saveVaultTokenAta : new PublicKey("furd3XUtjXZ2gRvSsoUts9A5m8cMJNqdsyR2Rt8vY9s"),
-          lendingMarketAccount : new PublicKey("GvjoVKNjBvQcFaSKUW1gTE7DxhSpjHbE69umVR5nPuQp"),
-          derivedLendingMarketAuthority : new PublicKey("EhJ4fwaXUp7aiwvZThSUaGWCaBQAJe3AEaJJJVCn3UCK"),
-          saveLendingProgram : SAVE_LENDING_PROGRAM,
-          user : user1.publicKey,
-          ctokenMint : CTOKENS.csolMint,
-          tokenMint : ALLOWED_TOKENS.wsolMint,
-          tokenProgram : TOKEN_PROGRAM_ID,
-          associatedTokenProgram : ASSOCIATED_PROGRAM_ID,
-          systemProgram: SystemProgram.programId,
-      }).rpc();
-      console.log(tx);
+      // const depositAmount = 100_000;
+      // const tx = await program.methods.
+      //   userDepositToSave(
+      //     // new BN(depositAmount),
+      // ).accountsPartial({
+      //     smartWallet : smartWalletPda,
+      //     bankSmartWallet : bankSmartWalletPda,
+      //     bankSmartWalletTokenAta : bankSmartWalletWsolAta,
+      //     bankSmartWalletCtokenAta : bankSmartWalletCsolAta,
+      //     allowedToken : allowedWsolPda,
+      //     positionInfo : wsolPositionInfoPda,
+      //     reserveAccount : new PublicKey("5VVLD7BQp8y3bTgyF5ezm1ResyMTR3PhYsT4iHFU8Sxz"),
+      //     saveVaultTokenAta : new PublicKey("furd3XUtjXZ2gRvSsoUts9A5m8cMJNqdsyR2Rt8vY9s"),
+      //     lendingMarketAccount : new PublicKey("GvjoVKNjBvQcFaSKUW1gTE7DxhSpjHbE69umVR5nPuQp"),
+      //     derivedLendingMarketAuthority : new PublicKey("EhJ4fwaXUp7aiwvZThSUaGWCaBQAJe3AEaJJJVCn3UCK"),
+      //     saveLendingProgram : SAVE_LENDING_PROGRAM,
+      //     user : user1.publicKey,
+      //     ctokenMint : CTOKENS.csolMint,
+      //     tokenMint : ALLOWED_TOKENS.wsolMint,
+      //     tokenProgram : TOKEN_PROGRAM_ID,
+      //     associatedTokenProgram : ASSOCIATED_PROGRAM_ID,
+      //     systemProgram: SystemProgram.programId,
+      // }).rpc();
+      // console.log(tx);
       
     });
 

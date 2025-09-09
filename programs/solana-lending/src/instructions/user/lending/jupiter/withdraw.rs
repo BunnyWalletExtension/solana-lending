@@ -142,7 +142,6 @@ fn get_withdraw_discriminator() -> Vec<u8> {
 
 pub fn withdraw (
     ctx : Context<UserWithdrawFromJupiter>,
-    withdraw_amount : u64,
 ) -> Result<()> {
     //let config = &ctx.accounts.config;
     let fee_config = &ctx.accounts.fee_config;
@@ -253,10 +252,6 @@ pub fn withdraw (
     let token_balance_after = &ctx.accounts.bank_smart_wallet_token_ata.amount;
     let received_amount = token_balance_after.checked_sub(token_balance_before)
         .ok_or(SolanaLendingError::Overflow)?;
-
-    if received_amount < withdraw_amount {
-        return Err(SolanaLendingError::InsufficientWithdrawAmount.into());
-    }
 
     // calculate profit 
     let profit = if received_amount < position_info.total_deposited {

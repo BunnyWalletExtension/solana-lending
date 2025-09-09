@@ -4728,12 +4728,7 @@ export type SolanaLending = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": [
-        {
-          "name": "withdrawAmount",
-          "type": "u64"
-        }
-      ]
+      "args": []
     },
     {
       "name": "userWithdrawFromSave",

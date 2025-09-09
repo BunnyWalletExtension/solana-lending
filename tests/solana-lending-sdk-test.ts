@@ -2,10 +2,13 @@ import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Keypair, Connection, ComputeBudgetProgram } from "@solana/web3.js";
 
 import { SOLANA_LENDING_PROGRAM } from "/Users/mac/Desktop/BunnyWallet/Solana/solana-lending/sdk/solana_lending_sdk.ts"
-import { createAssociatedTokenAccount, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createTransferInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { AccountLayout, createAssociatedTokenAccount, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createTransferInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { BN } from "bn.js";
 import { program } from "@coral-xyz/anchor/dist/cjs/native/system.js";
 import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils/index.js";
+import { Transaction } from "@solana/web3.js";
+import { VersionedTransaction } from "@solana/web3.js";
+import { TransactionMessage } from "@solana/web3.js";
 
 let provider = anchor.AnchorProvider.env();
 const solanaLendingProgram = SOLANA_LENDING_PROGRAM(provider);
@@ -121,16 +124,63 @@ async function main() {
     //     }
     //     throw err;
     // }
-    
+
     // const userDepositToJSave_tx = await solanaLendingProgram.userDepsotiToSave(
     //     ALLOWED_TOKENS.wsolMint,
     // ).preInstructions([increase_priority]).rpc()
     // console.log(userDepositToJSave_tx);
 
-    const userWithdrawFromSave_tx = await solanaLendingProgram.userWithdrawFromSave(
+    // const userWithdrawFromSave_tx = await solanaLendingProgram.userWithdrawFromSave(
+    //     ALLOWED_TOKENS.wsolMint,
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(userWithdrawFromSave_tx);
+
+
+    const balance_beforce = await provider.connection.getTokenAccountBalance(new PublicKey("FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW"))
+    console.log(balance_beforce);
+    
+    const ix = await solanaLendingProgram.userWithdrawFromSave(
         ALLOWED_TOKENS.wsolMint,
-    ).preInstructions([increase_priority]).rpc()
-    console.log(userWithdrawFromSave_tx);
+    ).instruction()
+    
+    console.log(ix);
+    const latestBlockhash = await provider.connection.getLatestBlockhash();
+
+    // Build TransactionMessage (v0)
+    const message = new TransactionMessage({
+        payerKey: provider.publicKey,
+        recentBlockhash: latestBlockhash.blockhash,
+        instructions: [ix],
+    }).compileToV0Message();
+
+    // Chuyển thành VersionedTransaction
+    const tx = new VersionedTransaction(message);
+
+    tx.sign([provider.wallet.payer]);
+    // Simulate
+   const simResult = await provider.connection.simulateTransaction(tx, {
+    replaceRecentBlockhash: false,
+    sigVerify: true, // quan trọng
+    accounts: {
+        encoding: "base64",
+        addresses: [
+        "FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW",
+        ],
+    },
+    });
+
+   // console.log("Simulate result:", simResult);
+    
+    const [accountInfo] = simResult.value.accounts ?? [];
+    // const ix1 = await solanaLendingProgram.userDepsotiToSave(
+    //     ALLOWED_TOKENS.wsolMint,
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(ix1);
+    if (accountInfo) {
+        const data = Buffer.from(accountInfo.data[0], "base64");
+        const parsed = AccountLayout.decode(data);
+        console.log("amount after simulate =", parsed.amount.toString());
+    }
 }
 
 main()

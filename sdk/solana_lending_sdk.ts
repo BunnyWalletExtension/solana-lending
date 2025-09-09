@@ -361,9 +361,7 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
 
         userWithdrawFromJupiter: (
             tokenMint : PublicKey,
-            withdrawAmount : BN,
         ) => solanaLendingProgram.methods.userWithdrawFromJupiter(
-            withdrawAmount,
         ).accountsPartial({
             config : SOLANA_LENDING_ACCOUNTS.configPda,
             smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
@@ -394,7 +392,7 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             systemProgram : JUPITER_LEND_ACCOUNTS.systemProgram(),
         }),
 
-        userDepsotiToSave: (
+        userDepositToSave: (
             tokenMint : PublicKey,
         ) => solanaLendingProgram.methods.userDepositToSave(
         ).accountsPartial({
