@@ -35,4 +35,7 @@ pub enum SolanaLendingError {
     #[msg("CPI call to Save Lending Program failed.")]
     CpiToSaveLendingProgramFailed,
 
+    #[msg("CPI call to Wasabi Lending Program failed.")]
+    CpiToWasabiLendingProgramFailed,
+
 }

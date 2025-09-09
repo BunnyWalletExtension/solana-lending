@@ -11,7 +11,7 @@ use anchor_spl::{
 use crate::{
     constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, FEE_CONFIG_SEED, POSITION_INFO_SEED, SAVE_LENDING_PROGRAM, SAVE_LEND_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
-    instructions::{JupiterFeeConfig, SaveFeeConfig}, 
+    instructions::{SaveFeeConfig}, 
     states::{AllowedToken, Config, PositionInfo, SmartWallet}, 
     utils::token_transfer_with_signer
 };

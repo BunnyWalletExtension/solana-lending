@@ -13,6 +13,9 @@ const ALLOWED_TOKENS = {
     usdcMint : new PublicKey("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"), 
     wsolMint : new PublicKey("So11111111111111111111111111111111111111112"),
   };
+const CTOKENS = {   
+    csolMint : new PublicKey("9vMJfxuKxXBoEa7rM12mYLMwTacLMLDJqHozw96WQL8i"),
+}
 async function main() {
 
     const increase_priority = ComputeBudgetProgram.setComputeUnitPrice({
@@ -60,9 +63,9 @@ async function main() {
     // console.log(deposit_tx);
 
     // const ix = createTransferInstruction(
-    //     new PublicKey("CQew5bvLfMyAxwadbgrUULmHURS57EaumXGxHPvPzhmm"),
+    //     new PublicKey("8G21hEkP4D5w3q8X3hMQT1XejcgUeZY1ALmZBKEFhQBr"),
     //     new PublicKey("6kE9iPVAqUAhFyfdyRsLFtSgLUYYCAcNTixfF83kBmCE"),
-    //     provider.publicKey,
+    //     new PublicKey("9pqFQyKybAe5QyW4pjbVBRpvDY2VTabn2XrFx3Ernfo6"),
     //     1,
     // )
     // const executeInstruction_tx = await solanaLendingProgram.executeInstruction(
@@ -119,6 +122,15 @@ async function main() {
     //     throw err;
     // }
     
+    // const userDepositToJSave_tx = await solanaLendingProgram.userDepsotiToSave(
+    //     ALLOWED_TOKENS.wsolMint,
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(userDepositToJSave_tx);
+
+    const userWithdrawFromSave_tx = await solanaLendingProgram.userWithdrawFromSave(
+        ALLOWED_TOKENS.wsolMint,
+    ).preInstructions([increase_priority]).rpc()
+    console.log(userWithdrawFromSave_tx);
 }
 
 main()

@@ -85,6 +85,21 @@ pub mod solana_lending {
         )
     }
 
+    // Wasabi 
+     pub fn update_wasabi_fee_config(
+        ctx: Context<UpdateWasabiFeeConfig>,
+        simple_earn_performance_fee_percent : u64,
+        pro_earn_performance_fee_percent : u64,
+        management_fee : u64
+    ) -> Result<()> {
+        instructions::protocol::lending::wasabi::update_wasabi_fee_config(
+            ctx,
+            simple_earn_performance_fee_percent,
+            pro_earn_performance_fee_percent,
+            management_fee,
+        )
+    }
+
     // withdraw_fee 
     // Jupiter 
     pub fn jupiter_withdraw_fee(
@@ -100,6 +115,14 @@ pub mod solana_lending {
         ctx : Context<SaveWithdrawFee>, 
     ) -> Result<()> {
         instructions::protocol::lending::save::save_withdraw_fee(
+            ctx, 
+        )
+    }
+    // Wasabi 
+     pub fn wasabi_withdraw_fee(
+        ctx : Context<WasabiWithdrawFee>, 
+    ) -> Result<()> {
+        instructions::protocol::lending::wasabi::wasabi_withdraw_fee(
             ctx, 
         )
     }
@@ -163,6 +186,22 @@ pub mod solana_lending {
     ) -> Result<()> {
         instructions::user::lending::save::withdraw(
             ctx,
+        )
+    }
+
+    pub fn user_deposit_to_wasabi(
+        ctx : Context<UserDepositToWasabi>, 
+    ) -> Result<()> {
+        instructions::user::lending::wasabi::deposit(
+            ctx, 
+        )
+    }
+
+    pub fn user_withdraw_from_wasabi(
+        ctx : Context<UserWithdrawFromWasabi>, 
+    ) -> Result<()> {
+        instructions::user::lending::wasabi::withdraw(
+            ctx, 
         )
     }
     

@@ -30,6 +30,7 @@ import {
   getWithdrawIx,
   getWithdrawContext,
 } from "@jup-ag/lend/earn";
+// import {convertToNumber} from "@drift-labs/sdk"
 import { BN } from "bn.js";
 // import { program } from "@coral-xyz/anchor/dist/cjs/native/system.js";
 import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils/index.js";
@@ -152,7 +153,16 @@ describe('Solana Lending', function() {
   const SAVE_PRO_EARN_PERFORMANCE_FEE_PERCENT = 1000;
   const SAVE_MANAGEMENT_FEE = 0;
   let saveVaultTokenAta : PublicKey;
-  
+
+  // Wasabi 
+  let WasabiFeeConfigPda : PublicKey;
+  const WASABI_LEND_SEED = "WASABI_LEND";
+  const WASABI_LENDING_PROGRAM = new PublicKey("spicyTHtbmarmUxwFSHYpA8G4uP2nRNq38RReMpoZ9c");
+  const WASABI_FEE_WALLET = new PublicKey("Fa6Ysa52FzLUYveWA8ZTcVNraYrEqvnwkUkrAjEVo15z");
+  const WASABI_SIMPLE_EARN_PERFORMANCE_FEE_PERCENT = 500; //5%
+  const WASABI_PRO_EARN_PERFORMANCE_FEE_PERCENT = 1000;
+  const WASABI_FEE_WALLET_MANAGEMENT_FEE = 0;
+
   const CTOKENS = {
     csolMint : new PublicKey("FzwZWRMc3GCqjSrcpVX3ueJc6UpcV6iWWb7ZMsTXE3Gf"),
   };
@@ -215,6 +225,11 @@ describe('Solana Lending', function() {
 
     [SaveFeeConfigPda] = PublicKey.findProgramAddressSync(
       [Buffer.from(SAVE_LEND_SEED), Buffer.from(FEE_CONFIG_SEED)],
+      program.programId
+    );
+
+    [WasabiFeeConfigPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from(WASABI_LEND_SEED), Buffer.from(FEE_CONFIG_SEED)],
       program.programId
     );
 
@@ -281,31 +296,29 @@ describe('Solana Lending', function() {
       user2,
       true,   
     )).address;
-
-
   });
-
+  
   // Protocol Functions
-  //describe("Protocol Functions", function () {
+  // describe("Protocol Functions", function () {
     
-  //   //init 
-  //   it("Should initialize the contract", async function () {
-  //     this.timeout(0);
+    //init 
+    // it("Should initialize the contract", async function () {
+    //   this.timeout(0);
+    //   console.log("1111", bankSmartWalletPda);
+    //   // const tx = await program.methods.
+    //   //   initialize(
+    //   //     botServer.publicKey,
+    //   //     botServer.publicKey,
+    //   // ).accountsPartial({
+    //   //     config: configPda,
+    //   //     authority: authority.publicKey,
+    //   //     systemProgram: SystemProgram.programId,
+    //   // }).rpc();
 
-  //     const tx = await program.methods.
-  //       initialize(
-  //         botServer.publicKey,
-  //         botServer.publicKey,
-  //     ).accountsPartial({
-  //         config: configPda,
-  //         authority: authority.publicKey,
-  //         systemProgram: SystemProgram.programId,
-  //     }).rpc();
-
-  //     console.log("Initialization transaction signature", tx);
-  //     const config = await program.account.config.fetch(configPda);
-  //     console.log("Config:", config);
-  //   });
+    //   // console.log("Initialization transaction signature", tx);
+    //   // const config = await program.account.config.fetch(configPda);
+    //   // console.log("Config:", config);
+    // });
 
   //  // configure
   //   it("Should configure the contract", async function () {
@@ -404,6 +417,24 @@ describe('Solana Lending', function() {
     //   }).rpc();   
 
     //   console.log("Update Save fee config transaction signature", tx);
+    // });
+
+    // it("Should update Wasabi fee config", async function () {
+    //   this.timeout(0);
+
+    //   const tx = await program.methods.
+    //   updateWasabiFeeConfig(
+    //     new BN(WASABI_SIMPLE_EARN_PERFORMANCE_FEE_PERCENT),
+    //     new BN(WASABI_PRO_EARN_PERFORMANCE_FEE_PERCENT),
+    //     new BN(WASABI_FEE_WALLET_MANAGEMENT_FEE)
+    //   ).accountsPartial({
+    //     config: configPda,
+    //     feeConfig : WasabiFeeConfigPda,
+    //     authority: authority.publicKey,
+    //     systemProgram : SystemProgram.programId
+    //   }).rpc();   
+
+    //   console.log("Update Wasabi fee config transaction signature", tx);
     // });
   // });
 
@@ -908,77 +939,77 @@ describe('Solana Lending', function() {
 
       
     // // Solend
-    // it ("Should lending on Solend", async function() {
-    //   // this.timeout(0);
-    //   //   const txSig = "4Ua6oDVke95hdNkHhEFN884WDPkU77U2xCKRQmUGzZKQaNMZqzWt6m1HbnmENunN1ACGuwjHnRVNQWCyPEaJhv7C"; // transaction signature
-    //   //   const tx = await provider.connection.getTransaction(txSig, {
-    //   //     commitment: "confirmed",
-    //   //     maxSupportedTransactionVersion: 0,
-    //   //   });
+    it ("Should lending on Solend", async function() {
+      // this.timeout(0);
+      //   const txSig = "4Ua6oDVke95hdNkHhEFN884WDPkU77U2xCKRQmUGzZKQaNMZqzWt6m1HbnmENunN1ACGuwjHnRVNQWCyPEaJhv7C"; // transaction signature
+      //   const tx = await provider.connection.getTransaction(txSig, {
+      //     commitment: "confirmed",
+      //     maxSupportedTransactionVersion: 0,
+      //   });
 
-    //   //   if (tx?.transaction.message.compiledInstructions) {
-    //   //     tx.transaction.message.compiledInstructions.forEach((ix, i) => {
-    //   //       console.log(`Instruction ${i}:`);
-    //   //       console.log("Program ID:", ix.programIdIndex[8]);
-    //   //       console.log("Accounts:", ix.accountKeyIndexes);
-    //   //       console.log("Data (base58):", ix.data.toString());
-    //   //     });
-    //   //   }
-    //   //   const buf = Buffer.from("058096980000000000", "hex");
+      //   if (tx?.transaction.message.compiledInstructions) {
+      //     tx.transaction.message.compiledInstructions.forEach((ix, i) => {
+      //       console.log(`Instruction ${i}:`);
+      //       console.log("Program ID:", ix.programIdIndex[8]);
+      //       console.log("Accounts:", ix.accountKeyIndexes);
+      //       console.log("Data (base58):", ix.data.toString());
+      //     });
+      //   }
+      //   const buf = Buffer.from("058096980000000000", "hex");
 
-    //   //   // opcode
-    //   //   const opcode = buf[0];
-    //   //   console.log("Opcode:", opcode);
+      //   // opcode
+      //   const opcode = buf[0];
+      //   console.log("Opcode:", opcode);
 
-    //   //   // số u64
-    //   //   const amount = buf.readBigUInt64LE(1);
-    //   //   console.log("Amount:", amount.toString());
+      //   // số u64
+      //   const amount = buf.readBigUInt64LE(1);
+      //   console.log("Amount:", amount.toString());
 
-    //   // const depositDisc = getInstructionDiscriminator("redeemreservecollateral");
-    //   // console.log("Deposit discriminator (hex):", depositDisc.toString("hex"));
-    //   // console.log("Deposit discriminator (base58):", bs58.encode(depositDisc).toString());
+      // const depositDisc = getInstructionDiscriminator("redeemreservecollateral");
+      // console.log("Deposit discriminator (hex):", depositDisc.toString("hex"));
+      // console.log("Deposit discriminator (base58):", bs58.encode(depositDisc).toString());
 
-    //   // const data = "8096980000000000";
-    //   // const decoded = decodeU64LE(data);
+      const data = "138e644100000000";
+      const data2 = "f223c68952e1f2b6"
+      const decoded = decodeU64LE(data);
 
-    //   // console.log(decoded.toString()); 
+      console.log(decoded.toString()); 
 
-    //   // const hex = "04";
-    //   // const bytes = Buffer.from(hex, "hex"); // Uint8Array
-    //   // console.log([...bytes]);
-    //     //const encoded = "APPqnPXMvsop8z2jGj6Vp6SZPBzfLqfoQ6p73";
-    //     //const decoded = bs58.decode(encoded);
+      // const hex = "04";
+      // const bytes = Buffer.from(hex, "hex"); // Uint8Array
+      // console.log([...bytes]);
+        //const encoded = "APPqnPXMvsop8z2jGj6Vp6SZPBzfLqfoQ6p73";
+        //const decoded = bs58.decode(encoded);
 
-    //     //console.log("Bytes:", decoded);
-    //     //console.log("Hex:", Buffer.from(decoded).toString("hex"));
+        //console.log("Bytes:", decoded);
+        //console.log("Hex:", Buffer.from(decoded).toString("hex"));
 
-    //   const depositAmount = 100_000;
-    //   const tx = await program.methods.
-    //     userDepositToSave(
-    //       // new BN(depositAmount),
-    //   ).accountsPartial({
-    //       smartWallet : smartWalletPda,
-    //       bankSmartWallet : bankSmartWalletPda,
-    //       bankSmartWalletTokenAta : bankSmartWalletWsolAta,
-    //       bankSmartWalletCtokenAta : bankSmartWalletCsolAta,
-    //       allowedToken : allowedWsolPda,
-    //       positionInfo : wsolPositionInfoPda,
-    //       reserveAccount : new PublicKey("5VVLD7BQp8y3bTgyF5ezm1ResyMTR3PhYsT4iHFU8Sxz"),
-    //       saveVaultTokenAta : new PublicKey("furd3XUtjXZ2gRvSsoUts9A5m8cMJNqdsyR2Rt8vY9s"),
-    //       lendingMarketAccount : new PublicKey("GvjoVKNjBvQcFaSKUW1gTE7DxhSpjHbE69umVR5nPuQp"),
-    //       derivedLendingMarketAuthority : new PublicKey("EhJ4fwaXUp7aiwvZThSUaGWCaBQAJe3AEaJJJVCn3UCK"),
-    //       saveLendingProgram : SAVE_LENDING_PROGRAM,
-    //       user : user1.publicKey,
-    //       ctokenMint : CTOKENS.csolMint,
-    //       tokenMint : ALLOWED_TOKENS.wsolMint,
-    //       tokenProgram : TOKEN_PROGRAM_ID,
-    //       associatedTokenProgram : ASSOCIATED_PROGRAM_ID,
-    //       systemProgram: SystemProgram.programId,
-    //   }).rpc();
-    //   console.log(tx);
-    //   // console.log(tx);
+      const depositAmount = 100_000;
+      const tx = await program.methods.
+        userDepositToSave(
+          // new BN(depositAmount),
+      ).accountsPartial({
+          smartWallet : smartWalletPda,
+          bankSmartWallet : bankSmartWalletPda,
+          bankSmartWalletTokenAta : bankSmartWalletWsolAta,
+          bankSmartWalletCtokenAta : bankSmartWalletCsolAta,
+          allowedToken : allowedWsolPda,
+          positionInfo : wsolPositionInfoPda,
+          reserveAccount : new PublicKey("5VVLD7BQp8y3bTgyF5ezm1ResyMTR3PhYsT4iHFU8Sxz"),
+          saveVaultTokenAta : new PublicKey("furd3XUtjXZ2gRvSsoUts9A5m8cMJNqdsyR2Rt8vY9s"),
+          lendingMarketAccount : new PublicKey("GvjoVKNjBvQcFaSKUW1gTE7DxhSpjHbE69umVR5nPuQp"),
+          derivedLendingMarketAuthority : new PublicKey("EhJ4fwaXUp7aiwvZThSUaGWCaBQAJe3AEaJJJVCn3UCK"),
+          saveLendingProgram : SAVE_LENDING_PROGRAM,
+          user : user1.publicKey,
+          ctokenMint : CTOKENS.csolMint,
+          tokenMint : ALLOWED_TOKENS.wsolMint,
+          tokenProgram : TOKEN_PROGRAM_ID,
+          associatedTokenProgram : ASSOCIATED_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+      }).rpc();
+      console.log(tx);
       
-    // });
+    });
 
     it ("Should withdraw from Solend", async function() {
       const tx = await program.methods.userWithdrawFromSave(
@@ -1007,7 +1038,13 @@ describe('Solana Lending', function() {
       }).rpc();
       console.log(tx);
     });
-    ////////////
-  //});
+    //////////
+  });
+
+  // it ("Should withdraw from Wasabi", async function() {
+  //   this.timeout(0);
+  //     const tx = await program.methods.userDepositToWasabi(
+  //     ).accountsPartial({
+  // });
 });
 

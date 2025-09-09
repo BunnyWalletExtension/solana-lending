@@ -3,14 +3,15 @@
         "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
         "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
         "test": "mocha -r ts-node/register tests/solana-lending.ts",
-        "test-sdk" : "mocha -r ts-node/register tests/solana-lending-sdk-test.ts"
+        "test-sdk": "mocha -r ts-node/register tests/solana-lending-sdk-test.ts"
     },
     "type": "module",
     "dependencies": {
         "@coral-xyz/anchor": "^0.31.1",
         "@jup-ag/lend": "^0.0.91",
         "@solana/spl-token": "^0.4.13",
-        "@solendprotocol/solend-sdk": "^0.14.23"
+        "@solendprotocol/solend-sdk": "^0.14.23",
+        "rpc-websockets": "^7.5.1"
     },
     "devDependencies": {
         "@types/bn.js": "^5.1.0",
