@@ -57,7 +57,7 @@ Cho phép người dùng rút tài sản khỏi **Jupiter** về SmartWallet.
 Cho phép người dùng gửi tài sản từ SmartWallet vào **Save**. 
 
 **Parameters:**
-- `tokenMint: PublicKey` → địa chỉ mint của token cần gửi.
+- `tokenMint: PublicKey` → địa chỉ mint của token cần gửi. (Hiện chỉ support wSOL)
 
 ---
 
