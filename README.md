@@ -35,7 +35,33 @@ Người dùng gửi tài sản vào SmartWallet để tham gia vào các giao d
 ---
 
 ### 5. `userDepositToJupiter(tokenMint: PublicKey)`
-Cho phép người dùng gửi tài sản từ SmartWallet vào **Jupiter** (Aggregator) để tối ưu hóa giao dịch và sinh lời.  
+Cho phép người dùng gửi tài sản từ SmartWallet vào **Jupiter**.  
 
 **Parameters:**
-- `tokenMint: PublicKey` → địa chỉ mint của token cần gửi.  
+- `tokenMint: PublicKey` → địa chỉ mint của token cần gửi. (Hiện chỉ support USDC)
+
+---
+
+### 6. `userWithdrawFromJupiter(tokenMint: PublicKey)`
+Cho phép người dùng rút tài sản khỏi **Jupiter** về SmartWallet.
+
+**Parameters:**
+- `tokenMint: PublicKey` → địa chỉ mint của token cần rút.
+
+---
+
+### 7. `userDepositToSave(tokenMint: PublicKey)`
+Cho phép người dùng gửi tài sản từ SmartWallet vào **Save**. 
+
+**Parameters:**
+- `tokenMint: PublicKey` → địa chỉ mint của token cần gửi.
+
+---
+
+### 8. `userWithdrawFromSave(tokenMint: PublicKey)`
+Cho phép người dùng rút tài sản khỏi **Save** về SmartWallet.
+
+**Parameters:**
+- `tokenMint: PublicKey` → địa chỉ mint của token cần rút.
+
+---
