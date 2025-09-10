@@ -1,8 +1,41 @@
-### 1. initSmartWallet() : Hàm giúp người dùng khởi tạo Smart Wallet, giúp tự động sinh lời và thực hiện các transaction. 
-SmartWallet lưu trữ các thông tin :
-authority Pubkey : địa chỉ của user sở hữu SmartWallet.
-agent  Pubkey : agent quản lý việc lending của người dùng, mặc định là người dùng khi mới khởi tạo.
-### 2. switchAgent() : Hàm giúp người dùng đổi agent để quản lý việc lending của người dùng, nếu agent đang là user thì đổi sang bot và ngược lại.
-### 3. deposit(tokenMint : PublicKey, depositAmount : BN) : Hàm để deposit tài sản của người dùng lên smart wallet để thực hiện tx.
-### 4. executeInstruction: (ix : TransactionInstruction) : Hàm để đẩy các hành động khác lên tx cho SmartWallet ký giao dịch.
-### 5. userDepositToJupiter(tokenMint : PublicKey) : Hàm để 
+# SmartWallet Functions
+
+## 1. `initSmartWallet()`
+Khởi tạo một **Smart Wallet** cho người dùng.  
+Smart Wallet sẽ tự động hỗ trợ sinh lời và quản lý các transaction.  
+
+**Lưu trữ thông tin:**
+- `authority: Pubkey` → địa chỉ của user sở hữu SmartWallet.  
+- `agent: Pubkey` → agent quản lý việc lending của người dùng (mặc định = chính user khi khởi tạo).  
+
+---
+
+## 2. `switchAgent()`
+Thay đổi **agent** quản lý SmartWallet.  
+- Nếu agent hiện tại là **user**, thì chuyển sang **bot**.  
+- Nếu agent hiện tại là **bot**, thì chuyển lại thành **user**.  
+
+---
+
+## 3. `deposit(tokenMint: PublicKey, depositAmount: BN)`
+Người dùng gửi tài sản vào SmartWallet để tham gia vào các giao dịch lending/yield.  
+
+**Parameters:**
+- `tokenMint: PublicKey` → địa chỉ mint của token.  
+- `depositAmount: BN` → số lượng token muốn deposit.  
+
+---
+
+## 4. `executeInstruction(ix: TransactionInstruction)`
+Đẩy thêm các instruction khác vào transaction, cho phép SmartWallet ký thay người dùng.  
+
+**Parameters:**
+- `ix: TransactionInstruction` → instruction cần thực thi.  
+
+---
+
+## 5. `userDepositToJupiter(tokenMint: PublicKey)`
+Cho phép người dùng gửi tài sản từ SmartWallet vào **Jupiter** (Aggregator) để tối ưu hóa giao dịch và sinh lời.  
+
+**Parameters:**
+- `tokenMint: PublicKey` → địa chỉ mint của token cần gửi.  
