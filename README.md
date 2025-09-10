@@ -1,6 +1,6 @@
-# SmartWallet Functions
+## SmartWallet Functions
 
-## 1. `initSmartWallet()`
+### 1. `initSmartWallet()`
 Khởi tạo một **Smart Wallet** cho người dùng.  
 Smart Wallet sẽ tự động hỗ trợ sinh lời và quản lý các transaction.  
 
@@ -10,14 +10,14 @@ Smart Wallet sẽ tự động hỗ trợ sinh lời và quản lý các transac
 
 ---
 
-## 2. `switchAgent()`
+### 2. `switchAgent()`
 Thay đổi **agent** quản lý SmartWallet.  
 - Nếu agent hiện tại là **user**, thì chuyển sang **bot**.  
 - Nếu agent hiện tại là **bot**, thì chuyển lại thành **user**.  
 
 ---
 
-## 3. `deposit(tokenMint: PublicKey, depositAmount: BN)`
+### 3. `deposit(tokenMint: PublicKey, depositAmount: BN)`
 Người dùng gửi tài sản vào SmartWallet để tham gia vào các giao dịch lending/yield.  
 
 **Parameters:**
@@ -26,7 +26,7 @@ Người dùng gửi tài sản vào SmartWallet để tham gia vào các giao d
 
 ---
 
-## 4. `executeInstruction(ix: TransactionInstruction)`
+### 4. `executeInstruction(ix: TransactionInstruction)`
 Đẩy thêm các instruction khác vào transaction, cho phép SmartWallet ký thay người dùng.  
 
 **Parameters:**
@@ -34,7 +34,7 @@ Người dùng gửi tài sản vào SmartWallet để tham gia vào các giao d
 
 ---
 
-## 5. `userDepositToJupiter(tokenMint: PublicKey)`
+### 5. `userDepositToJupiter(tokenMint: PublicKey)`
 Cho phép người dùng gửi tài sản từ SmartWallet vào **Jupiter** (Aggregator) để tối ưu hóa giao dịch và sinh lời.  
 
 **Parameters:**
