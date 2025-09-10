@@ -1,4 +1,7 @@
-## SmartWallet Functions
+# SolanaLend Functions
+## Bot Functions 
+
+## User Functions
 
 ### 1. `initSmartWallet()`
 Khởi tạo một **Smart Wallet** cho người dùng.  
