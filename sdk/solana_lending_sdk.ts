@@ -45,7 +45,7 @@ const JUPITER_LEND_SEED = "JUPITER_LEND";
 //Save
 const SAVE_LEND_SEED = "SAVE_LEND";
 
-const SOLANA_LENDING_ACCOUNTS = {
+export const SOLANA_LENDING_ACCOUNTS = {
     configPda : PublicKey.findProgramAddressSync(
       [Buffer.from(CONFIG_SEED)],
       PROGRAM_ID.solanaLending

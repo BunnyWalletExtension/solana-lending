@@ -1,7 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Keypair, Connection, ComputeBudgetProgram } from "@solana/web3.js";
 
-import { SOLANA_LENDING_PROGRAM } from "/Users/mac/Desktop/BunnyWallet/Solana/solana-lending/sdk/solana_lending_sdk.ts"
+import { SOLANA_LENDING_ACCOUNTS, SOLANA_LENDING_PROGRAM } from "/Users/mac/Desktop/BunnyWallet/Solana/solana-lending/sdk/solana_lending_sdk.ts"
 import { AccountLayout, createAssociatedTokenAccount, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createTransferInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { BN } from "bn.js";
 import { program } from "@coral-xyz/anchor/dist/cjs/native/system.js";
@@ -25,6 +25,8 @@ async function main() {
         microLamports: 200_000
     })
 
+    const test = await SOLANA_LENDING_ACCOUNTS.smartWalletPda(new PublicKey("HTEgKLSXFk6utFzCSNsrjZgdL9iXRXpFrkR5r4bQgVDq"));
+    console.log(test);
     // const field: any = {
     //     botServer : provider.publicKey,
     //     feeWallet : provider.publicKey,
@@ -52,8 +54,8 @@ async function main() {
     // ).preInstructions([increase_priority]).rpc()
     // console.log(updateJupiterFeeConfig_tx);
 
-     // const initSmartWallet_tx = await solanaLendingProgram.initSmartWallet(
-    //     new PublicKey("2rBBY4bkz2xNazEGa1HAaQ6KvVVjT7Ajto1Y2BHkP7x5")
+    //  const initSmartWallet_tx = await solanaLendingProgram.initSmartWallet(
+    //     //new PublicKey("2rBBY4bkz2xNazEGa1HAaQ6KvVVjT7Ajto1Y2BHkP7x5")
     // ).preInstructions([increase_priority]).rpc()
     // console.log(initSmartWallet_tx);
 
@@ -108,11 +110,10 @@ async function main() {
     // console.log(switchAgent_tx);
     
     // try {
-    //      const botWithdrawFromJupiter_tx = await solanaLendingProgram.botWithdrawFromJupiter(
-    //     provider.publicKey,
-    //     ALLOWED_TOKENS.usdcMint
+    //      const initSmartWallet_tx = await solanaLendingProgram.initSmartWallet(
+    //     //new PublicKey("2rBBY4bkz2xNazEGa1HAaQ6KvVVjT7Ajto1Y2BHkP7x5")
     // ).preInstructions([increase_priority]).rpc()
-    // console.log(botWithdrawFromJupiter_tx);
+    // console.log(initSmartWallet_tx);
 
     //     } catch (err: any) {
     //     console.error("❌ InitSmartWallet failed:", err);
@@ -136,51 +137,50 @@ async function main() {
     // console.log(userWithdrawFromSave_tx);
 
 
-    const balance_beforce = await provider.connection.getTokenAccountBalance(new PublicKey("FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW"))
-    console.log(balance_beforce);
+//     const balance_beforce = await provider.connection.getTokenAccountBalance(new PublicKey("FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW"))
+//     console.log(balance_beforce);
     
-    const ix = await solanaLendingProgram.userWithdrawFromSave(
-        ALLOWED_TOKENS.wsolMint,
-    ).instruction()
+//     const ix = await solanaLendingProgram.userWithdrawFromSave(
+//         ALLOWED_TOKENS.wsolMint,
+//     ).instruction()
     
-    console.log(ix);
-    const latestBlockhash = await provider.connection.getLatestBlockhash();
+//     console.log(ix);
+//     const latestBlockhash = await provider.connection.getLatestBlockhash();
 
-    // Build TransactionMessage (v0)
-    const message = new TransactionMessage({
-        payerKey: provider.publicKey,
-        recentBlockhash: latestBlockhash.blockhash,
-        instructions: [ix],
-    }).compileToV0Message();
+//     const message = new TransactionMessage({
+//         payerKey: provider.publicKey,
+//         recentBlockhash: latestBlockhash.blockhash,
+//         instructions: [ix],
+//     }).compileToV0Message();
 
-    // Chuyển thành VersionedTransaction
-    const tx = new VersionedTransaction(message);
+//     // Chuyển thành VersionedTransaction
+//     const tx = new VersionedTransaction(message);
 
-    tx.sign([provider.wallet.payer]);
-    // Simulate
-   const simResult = await provider.connection.simulateTransaction(tx, {
-    replaceRecentBlockhash: false,
-    sigVerify: true, // quan trọng
-    accounts: {
-        encoding: "base64",
-        addresses: [
-        "FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW",
-        ],
-    },
-    });
+//     tx.sign([provider.wallet.payer]);
+//     // Simulate
+//    const simResult = await provider.connection.simulateTransaction(tx, {
+//     replaceRecentBlockhash: false,
+//     sigVerify: true, // quan trọng
+//     accounts: {
+//         encoding: "base64",
+//         addresses: [
+//         "FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW",
+//         ],
+//     },
+//     });
 
-   // console.log("Simulate result:", simResult);
+//    // console.log("Simulate result:", simResult);
     
-    const [accountInfo] = simResult.value.accounts ?? [];
-    // const ix1 = await solanaLendingProgram.userDepsotiToSave(
-    //     ALLOWED_TOKENS.wsolMint,
-    // ).preInstructions([increase_priority]).rpc()
-    // console.log(ix1);
-    if (accountInfo) {
-        const data = Buffer.from(accountInfo.data[0], "base64");
-        const parsed = AccountLayout.decode(data);
-        console.log("amount after simulate =", parsed.amount.toString());
-    }
+//     const [accountInfo] = simResult.value.accounts ?? [];
+//     // const ix1 = await solanaLendingProgram.userDepsotiToSave(
+//     //     ALLOWED_TOKENS.wsolMint,
+//     // ).preInstructions([increase_priority]).rpc()
+//     // console.log(ix1);
+//     if (accountInfo) {
+//         const data = Buffer.from(accountInfo.data[0], "base64");
+//         const parsed = AccountLayout.decode(data);
+//         console.log("amount after simulate =", parsed.amount.toString());
+    // }
 }
 
 main()
