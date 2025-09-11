@@ -307,9 +307,7 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
 
         deposit: (
             tokenMint : PublicKey,
-            depositAmount : BN,
         ) => solanaLendingProgram.methods.deposit(
-            depositAmount,
         ).accountsPartial({
             smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
             bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
@@ -507,6 +505,60 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             tokenProgram : JUPITER_LEND_ACCOUNTS.tokenProgram(),
             associatedTokenProgram : JUPITER_LEND_ACCOUNTS.associatedTokenProgram(),
             systemProgram : JUPITER_LEND_ACCOUNTS.systemProgram(),
-        })  
+        }),
+
+        botDepositToSave: (
+            user : PublicKey,
+            tokenMint : PublicKey,
+        ) => solanaLendingProgram.methods.botDepositToSave(
+        ).accountsPartial({
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
+            bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, tokenMint, false),
+            bankSmartWalletCtokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, CTOKENS.csolMint, false),
+            allowedToken : SOLANA_LENDING_ACCOUNTS.allowedTokenPda(tokenMint),
+            positionInfo : SOLANA_LENDING_ACCOUNTS.positionInfoPda(provider.publicKey, tokenMint),
+            reserveAccount : new PublicKey("5VVLD7BQp8y3bTgyF5ezm1ResyMTR3PhYsT4iHFU8Sxz"),
+            saveVaultTokenAta : new PublicKey("furd3XUtjXZ2gRvSsoUts9A5m8cMJNqdsyR2Rt8vY9s"),
+            lendingMarketAccount : new PublicKey("GvjoVKNjBvQcFaSKUW1gTE7DxhSpjHbE69umVR5nPuQp"),
+            derivedLendingMarketAuthority : new PublicKey("EhJ4fwaXUp7aiwvZThSUaGWCaBQAJe3AEaJJJVCn3UCK"),
+            saveLendingProgram : PROGRAM_ID.saveLend,
+            bot : provider.publicKey,
+            user : user,
+            ctokenMint : CTOKENS.csolMint,
+            tokenMint : ALLOWED_TOKENS.wsolMint,
+            tokenProgram : TOKEN_PROGRAM_ID,
+            associatedTokenProgram : ASSOCIATED_TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
+        }),
+
+        botWithdrawFromSave: (
+            user : PublicKey,
+            tokenMint : PublicKey,
+        ) => solanaLendingProgram.methods.botWithdrawFromSave(
+        ).accountsPartial({
+            config : SOLANA_LENDING_ACCOUNTS.configPda,
+            smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
+            bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
+            bankSmartWalletTokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, tokenMint, false),
+            bankSmartWalletCtokenAta : SOLANA_LENDING_ACCOUNTS.bankSmartWalletAta(provider.publicKey, CTOKENS.csolMint, false),
+            feeConfig : SOLANA_LENDING_ACCOUNTS.SaveFeeConfigPda,
+            feeWallet : feeWallet,
+            feeWalletTokenAta : SOLANA_LENDING_ACCOUNTS.feeWalletTokenAta(feeWallet, tokenMint, false),
+            allowedToken : SOLANA_LENDING_ACCOUNTS.allowedTokenPda(tokenMint),
+            positionInfo : SOLANA_LENDING_ACCOUNTS.positionInfoPda(provider.publicKey, tokenMint),
+            reserveAccount : new PublicKey("5VVLD7BQp8y3bTgyF5ezm1ResyMTR3PhYsT4iHFU8Sxz"),
+            saveLendingProgram : PROGRAM_ID.saveLend,
+            saveVaultTokenAta : new PublicKey("furd3XUtjXZ2gRvSsoUts9A5m8cMJNqdsyR2Rt8vY9s"),
+            lendingMarketAccount : new PublicKey("GvjoVKNjBvQcFaSKUW1gTE7DxhSpjHbE69umVR5nPuQp"),
+            derivedLendingMarketAuthority : new PublicKey("EhJ4fwaXUp7aiwvZThSUaGWCaBQAJe3AEaJJJVCn3UCK"),
+            bot : provider.publicKey,
+            user : user,
+            ctokenMint : CTOKENS.csolMint,
+            tokenMint : ALLOWED_TOKENS.wsolMint,
+            tokenProgram : TOKEN_PROGRAM_ID,
+            associatedTokenProgram : ASSOCIATED_TOKEN_PROGRAM_ID,
+            systemProgram: SystemProgram.programId,
+        }),     
     }
 }

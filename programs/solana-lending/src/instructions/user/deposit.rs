@@ -21,7 +21,6 @@ pub struct Deposit<'info> {
 
     ///CHECK:
     #[account(
-        mut,
         seeds = [BANK_SMART_WALLET_SEED, user.key().as_ref()],
         bump,
         owner = system_program::ID,
@@ -53,9 +52,9 @@ pub struct Deposit<'info> {
 
 pub fn deposit(
     ctx: Context<Deposit>,
-    deposit_amount: u64,
 ) -> Result<()> {
     
+    let deposit_amount = ctx.accounts.user_token_ata.amount;
     token_transfer_user(
         ctx.accounts.user_token_ata.to_account_info(),
         &ctx.accounts.user,

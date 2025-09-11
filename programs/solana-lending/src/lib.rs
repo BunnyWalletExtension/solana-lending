@@ -136,9 +136,10 @@ pub mod solana_lending {
     pub fn switch_agent(ctx: Context<SwichAgent>) -> Result<()> {
         instructions::user::switch_agent::switch_agent(ctx)
     }
+    
     // deposit token from normal wallet to smart wallet 
-    pub fn deposit(ctx: Context<Deposit>, deposit_amount: u64) -> Result<()> {
-        instructions::user::deposit::deposit(ctx, deposit_amount)
+    pub fn deposit(ctx: Context<Deposit>) -> Result<()> {
+        instructions::user::deposit::deposit(ctx)
     }
 
     pub fn execute_instruction(
@@ -217,6 +218,22 @@ pub mod solana_lending {
     ) -> Result<()> {
         instructions::bot::lending::jupiter::withdraw(
             ctx, 
+        )
+    }
+
+    pub fn bot_deposit_to_save(
+        ctx : Context<BotDepositToSave>,
+    ) -> Result<()> {
+        instructions::bot::lending::save::deposit(
+            ctx,
+        )
+    }
+
+    pub fn bot_withdraw_from_save(
+        ctx : Context<BotWithdrawFromSave>,
+    ) -> Result<()> {
+        instructions::bot::lending::save::withdraw(
+            ctx,
         )
     }
 }

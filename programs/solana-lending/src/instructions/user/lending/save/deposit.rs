@@ -145,7 +145,7 @@ pub fn deposit(
         accounts : account_metas,
         data : instruction_data,
     };
-    msg!("program");
+    
     let authority = ctx.accounts.user.key();
     let signer_seeds: &[&[&[u8]]] = &[&[
         BANK_SMART_WALLET_SEED,

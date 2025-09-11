@@ -2,13 +2,14 @@ import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Keypair, Connection, ComputeBudgetProgram } from "@solana/web3.js";
 
 import { SOLANA_LENDING_ACCOUNTS, SOLANA_LENDING_PROGRAM } from "/Users/mac/Desktop/BunnyWallet/Solana/solana-lending/sdk/solana_lending_sdk.ts"
-import { AccountLayout, createAssociatedTokenAccount, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createTransferInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { AccountLayout, createAssociatedTokenAccount, createAssociatedTokenAccountIdempotentInstruction, createCloseAccountInstruction, createSyncNativeInstruction, createTransferInstruction, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { BN } from "bn.js";
 import { program } from "@coral-xyz/anchor/dist/cjs/native/system.js";
 import { publicKey } from "@coral-xyz/anchor/dist/cjs/utils/index.js";
 import { Transaction } from "@solana/web3.js";
 import { VersionedTransaction } from "@solana/web3.js";
 import { TransactionMessage } from "@solana/web3.js";
+import { SystemProgram } from "@solana/web3.js";
 
 let provider = anchor.AnchorProvider.env();
 const solanaLendingProgram = SOLANA_LENDING_PROGRAM(provider);
@@ -25,8 +26,8 @@ async function main() {
         microLamports: 200_000
     })
 
-    const test = await SOLANA_LENDING_ACCOUNTS.smartWalletPda(new PublicKey("HTEgKLSXFk6utFzCSNsrjZgdL9iXRXpFrkR5r4bQgVDq"));
-    console.log(test);
+    // const test = await SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey);
+    // console.log(test);
     // const field: any = {
     //     botServer : provider.publicKey,
     //     feeWallet : provider.publicKey,
@@ -41,11 +42,11 @@ async function main() {
     // ).preInstructions([increase_priority]).rpc()
     // console.log(addAllowedToken_tx);
 
-    // const lockAllowedToken = await solanaLendingProgram.lockAllowedToken(
-    //     new PublicKey("So11111111111111111111111111111111111111112"),
-    //     true
-    // ).preInstructions([increase_priority]).rpc()
-    // console.log(lockAllowedToken);
+    const lockAllowedToken = await solanaLendingProgram.lockAllowedToken(
+        new PublicKey("So11111111111111111111111111111111111111112"),
+        true
+    ).preInstructions([increase_priority]).rpc()
+    console.log(lockAllowedToken);
     
     // const updateJupiterFeeConfig_tx = await solanaLendingProgram.updateJupiterFeeConfig(
     //     new BN(500),
@@ -59,10 +60,26 @@ async function main() {
     // ).preInstructions([increase_priority]).rpc()
     // console.log(initSmartWallet_tx);
 
-    // const deposit_tx = await solanaLendingProgram.deposit(
+    // let wsolAta = await SOLANA_LENDING_ACCOUNTS.userAta(
     //     provider.publicKey,
-    //     ALLOWED_TOKENS.usdcMint,
-    //     new BN(1000)
+    //     ALLOWED_TOKENS.wsolMint,
+    //     false,
+    // )
+    // const tx = new Transaction().add(
+    //     SystemProgram.transfer({
+    //     fromPubkey: provider.publicKey,
+    //     toPubkey: wsolAta,
+    //     lamports: 1_000_000,
+    //     }),
+    //     createSyncNativeInstruction(wsolAta)
+    // );
+    // // 4. Gửi tx    
+    // const sig = await provider.sendAndConfirm(tx);
+    // // console.log("Nạp 1_000_000 lamports vào WSOL ATA:", sig);
+    // const deposit_tx = await solanaLendingProgram.deposit(
+    //     // provider.publicKey,
+    //     ALLOWED_TOKENS.wsolMint,
+    //     //new BN(1000),
 
     // ).preInstructions([increase_priority]).rpc()
     // console.log(deposit_tx);
@@ -110,10 +127,11 @@ async function main() {
     // console.log(switchAgent_tx);
     
     // try {
-    //      const initSmartWallet_tx = await solanaLendingProgram.initSmartWallet(
-    //     //new PublicKey("2rBBY4bkz2xNazEGa1HAaQ6KvVVjT7Ajto1Y2BHkP7x5")
+    //   const botDepositToSave_tx = await solanaLendingProgram.botDepositToSave(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.wsolMint
     // ).preInstructions([increase_priority]).rpc()
-    // console.log(initSmartWallet_tx);
+    // console.log(botDepositToSave_tx);
 
     //     } catch (err: any) {
     //     console.error("❌ InitSmartWallet failed:", err);
@@ -181,6 +199,18 @@ async function main() {
 //         const parsed = AccountLayout.decode(data);
 //         console.log("amount after simulate =", parsed.amount.toString());
     // }
+
+    // const botDepositToSave_tx = await solanaLendingProgram.botDepositToSave(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.wsolMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botDepositToSave_tx);
+
+    //  const botWithdrawFromSave_tx = await solanaLendingProgram.botWithdrawFromSave(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.wsolMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botWithdrawFromSave_tx);
 }
 
 main()

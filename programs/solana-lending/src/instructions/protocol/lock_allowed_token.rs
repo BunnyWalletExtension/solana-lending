@@ -12,7 +12,6 @@ use crate::{
 #[derive(Accounts)]
 pub struct LockAllowedToken<'info> {
     #[account(
-        mut,
         seeds = [CONFIG_SEED],
         bump
     )]
@@ -25,9 +24,9 @@ pub struct LockAllowedToken<'info> {
         constraint = allowed_token.token_mint == token_mint.key() 
     )]
     pub allowed_token: Account<'info, AllowedToken>,
+    
     #[account(mut, constraint = authority.key() == config.authority)]
     pub authority: Signer<'info>,
-    #[account(mut)]
     pub token_mint: InterfaceAccount<'info, Mint>,
     pub token_program: Program<'info, Token>,
 }
