@@ -7,7 +7,7 @@ use anchor_spl::{
     associated_token::AssociatedToken, token::Token, token_2022::Token2022, token_interface::{Mint, TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, FEE_CONFIG_SEED, WASABI_LENDING_PROGRAM, WASABI_LEND_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, FEE_CONFIG_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED, WASABI_LENDING_PROGRAM, WASABI_LEND_SEED}, 
     errors::SolanaLendingError, 
     instructions::JupiterFeeConfig, 
     states::{AllowedToken, Config, PositionInfo, SmartWallet}, 
@@ -118,6 +118,8 @@ pub fn withdraw(
     ctx : Context<UserWithdrawFromWasabi>, 
 ) -> Result<()> {
     let fee_config = &ctx.accounts.fee_config;
+    let smart_wallet = &ctx.accounts.smart_wallet;  
+    let user = &ctx.accounts.user;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
     let wasabi_lending_program = &ctx.accounts.wasabi_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
@@ -207,10 +209,15 @@ pub fn withdraw(
             .ok_or(SolanaLendingError::Overflow)?
     };
 
+    let performance_fee = if smart_wallet.agent != user.key() {
+        fee_config.pro_earn_performance_fee_percent
+    } else {
+        fee_config.simple_earn_performance_fee_percent
+    };
     // calculate and transfer performance fee
-    if fee_config.simple_earn_performance_fee_percent != 0 {
+    if performance_fee != 0 {
         let performance_fee = profit
-        .checked_mul(fee_config.simple_earn_performance_fee_percent.into())
+        .checked_mul(performance_fee.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 
@@ -227,7 +234,8 @@ pub fn withdraw(
             performance_fee
         ).map_err(|_|SolanaLendingError::CpiToSaveLendingProgramFailed)?;
     }
-    position_info.withdrawn = 0;
+
+    position_info.protocol = Pubkey::default();
     position_info.total_deposited = 0;
     Ok(())
     

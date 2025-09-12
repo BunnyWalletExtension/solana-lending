@@ -9,7 +9,7 @@ use anchor_spl::{
     token_interface::{Mint,TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, JUPITER_LENDING_PROGRAM, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, JUPITER_LENDING_PROGRAM, JUPITER_LEND_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
     states::{AllowedToken, PositionInfo, SmartWallet}
 };
@@ -128,6 +128,10 @@ pub fn deposit (
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
 
+    if position_info.protocol != Pubkey::default() && position_info.protocol != JUPITER_LENDING_PROGRAM {
+        return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
+    }
+
     if smart_wallet.agent != bot.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
@@ -142,10 +146,6 @@ pub fn deposit (
 
     if allowed_token_data.is_locked {
         return Err(SolanaLendingError::TokenAlreadyLocked.into());
-    }
-
-    if jupiter_lending_program.key() != JUPITER_LENDING_PROGRAM {
-        return Err(SolanaLendingError::InvalidProgram.into());
     }
 
     // get balance 
@@ -230,5 +230,6 @@ pub fn deposit (
     ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
 
     position_info.total_deposited += token_balance; 
+    position_info.protocol = JUPITER_LENDING_PROGRAM;
     Ok(())
 }

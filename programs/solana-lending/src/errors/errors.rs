@@ -25,6 +25,9 @@ pub enum SolanaLendingError {
 
     #[msg("Failed to get token balance.")]
     FailedToGetBalance,
+    
+    #[msg("The token has already been deposited to another protocol.")]
+    TokenAlreadyDepositToAnotherProtocol,
 
     #[msg("Withdraw failed: received less than requested.")]
     InsufficientWithdrawAmount,

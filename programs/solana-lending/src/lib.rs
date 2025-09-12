@@ -9,7 +9,7 @@ pub mod utils;
 
 use instructions::*;
 use states::*;
-declare_id!("Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U");
+declare_id!("6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT");
 
 #[program]
 pub mod solana_lending {
@@ -136,10 +136,10 @@ pub mod solana_lending {
     pub fn switch_agent(ctx: Context<SwichAgent>) -> Result<()> {
         instructions::user::switch_agent::switch_agent(ctx)
     }
-    
+
     // deposit token from normal wallet to smart wallet 
-    pub fn deposit(ctx: Context<Deposit>) -> Result<()> {
-        instructions::user::deposit::deposit(ctx)
+    pub fn deposit_to_smart_wallet(ctx: Context<DepositToSmartWallet>) -> Result<()> {
+        instructions::user::deposit_to_smart_wallet::deposit_to_smart_wallet(ctx)
     }
 
     pub fn execute_instruction(

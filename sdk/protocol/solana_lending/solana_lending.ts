@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/solana_lending.json`.
  */
 export type SolanaLending = {
-  "address": "Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U",
+  "address": "6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT",
   "metadata": {
     "name": "solanaLending",
     "version": "0.1.0",
@@ -1954,16 +1954,16 @@ export type SolanaLending = {
       ]
     },
     {
-      "name": "deposit",
+      "name": "depositToSmartWallet",
       "discriminator": [
-        242,
-        35,
-        198,
-        137,
-        82,
-        225,
-        242,
-        182
+        99,
+        208,
+        79,
+        207,
+        229,
+        18,
+        254,
+        9
       ],
       "accounts": [
         {
@@ -1996,7 +1996,6 @@ export type SolanaLending = {
         },
         {
           "name": "bankSmartWallet",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -3015,7 +3014,6 @@ export type SolanaLending = {
       "accounts": [
         {
           "name": "config",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -3068,8 +3066,7 @@ export type SolanaLending = {
           "signer": true
         },
         {
-          "name": "tokenMint",
-          "writable": true
+          "name": "tokenMint"
         },
         {
           "name": "tokenProgram",
@@ -7294,21 +7291,26 @@ export type SolanaLending = {
     },
     {
       "code": 6008,
+      "name": "tokenAlreadyDepositToAnotherProtocol",
+      "msg": "The token has already been deposited to another protocol."
+    },
+    {
+      "code": 6009,
       "name": "insufficientWithdrawAmount",
       "msg": "Withdraw failed: received less than requested."
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "cpiToJupiterLendingProgramFailed",
       "msg": "CPI call to Jupiter Lending Program failed."
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "cpiToSaveLendingProgramFailed",
       "msg": "CPI call to Save Lending Program failed."
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "cpiToWasabiLendingProgramFailed",
       "msg": "CPI call to Wasabi Lending Program failed."
     }
@@ -7414,11 +7416,11 @@ export type SolanaLending = {
         "kind": "struct",
         "fields": [
           {
-            "name": "totalDeposited",
-            "type": "u64"
+            "name": "protocol",
+            "type": "pubkey"
           },
           {
-            "name": "withdrawn",
+            "name": "totalDeposited",
             "type": "u64"
           },
           {

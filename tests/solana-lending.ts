@@ -111,6 +111,7 @@ describe('Solana Lending', function() {
   let bankSmartWalletUsdcAta : PublicKey;
   let bankSmartWalletWsolAta : PublicKey;
   let bankSmartWalletCsolAta : PublicKey;
+  let bankSmartWalletjUsdcAta : PublicKey;
   let user1UsdcAta : PublicKey;
   let user1WsolAta : PublicKey;
   let user2UsdcAta : PublicKey;
@@ -257,6 +258,14 @@ describe('Solana Lending', function() {
       true,
     )).address;
 
+    bankSmartWalletjUsdcAta = (await getOrCreateAssociatedTokenAccount(
+      provider.connection,
+      authority.payer,
+      new PublicKey("2Wx1tTo8PkTP95NyKoFNPTtcLnYaSowDkExwbHDKAZQu"),
+      bankSmartWalletPda,
+      true,
+    )).address;
+
     bankSmartWalletWsolAta = (await getOrCreateAssociatedTokenAccount(
       provider.connection,
       authority.payer,
@@ -301,24 +310,25 @@ describe('Solana Lending', function() {
   // Protocol Functions
   // describe("Protocol Functions", function () {
     
-    //init 
-    // it("Should initialize the contract", async function () {
-    //   this.timeout(0);
-    //   console.log("1111", bankSmartWalletPda);
-    //   // const tx = await program.methods.
-    //   //   initialize(
-    //   //     botServer.publicKey,
-    //   //     botServer.publicKey,
-    //   // ).accountsPartial({
-    //   //     config: configPda,
-    //   //     authority: authority.publicKey,
-    //   //     systemProgram: SystemProgram.programId,
-    //   // }).rpc();
+  //   //init 
+  //   it("Should initialize the contract", async function () {
+  //     this.timeout(0);
+  //     //console.log("1111", bankSmartWalletPda);
+  //     const tx = await program.methods.
+  //       initialize(
+  //         botServer.publicKey,
+  //         botServer.publicKey,
+  //     ).accountsPartial({
+  //         config: configPda,
+  //         authority: authority.publicKey,
+  //         systemProgram: SystemProgram.programId,
+  //     }).rpc();
 
-    //   // console.log("Initialization transaction signature", tx);
-    //   // const config = await program.account.config.fetch(configPda);
-    //   // console.log("Config:", config);
-    // });
+  //     console.log("Initialization transaction signature", tx);
+  //     const config = await program.account.config.fetch(configPda);
+  //     console.log("Config:", config);
+  //   });
+  // });
 
   //  // configure
   //   it("Should configure the contract", async function () {

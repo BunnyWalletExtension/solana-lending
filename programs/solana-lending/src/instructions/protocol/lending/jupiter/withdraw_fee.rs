@@ -290,8 +290,8 @@ pub fn jupiter_withdraw_fee (
             performance_fee
         ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
     }
-    position_info.withdrawn = 0;
+     
+    position_info.protocol = Pubkey::default();
     position_info.total_deposited = 0;
-
     Ok(())
 }

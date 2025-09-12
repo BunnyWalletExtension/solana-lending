@@ -12,7 +12,7 @@ use crate::{
 };
 
 #[derive(Accounts)]
-pub struct Deposit<'info> {
+pub struct DepositToSmartWallet<'info> {
     #[account(
         seeds = [SMART_WALLET_SEED, user.key().as_ref()],
         bump
@@ -50,8 +50,8 @@ pub struct Deposit<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn deposit(
-    ctx: Context<Deposit>,
+pub fn deposit_to_smart_wallet(
+    ctx: Context<DepositToSmartWallet>,
 ) -> Result<()> {
     
     let deposit_amount = ctx.accounts.user_token_ata.amount;

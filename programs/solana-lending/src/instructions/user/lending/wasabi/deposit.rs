@@ -7,7 +7,7 @@ use anchor_spl::{
     associated_token::AssociatedToken, token::{Token}, token_2022::Token2022, token_interface::{Mint,TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED, WASABI_LENDING_PROGRAM}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED, WASABI_LENDING_PROGRAM, WASABI_LEND_SEED}, 
     errors::SolanaLendingError, 
     states::{AllowedToken, PositionInfo, SmartWallet}
 };
@@ -92,9 +92,12 @@ pub fn deposit(
     let smart_wallet = &ctx.accounts.smart_wallet;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
     let user = &ctx.accounts.user;
-    let wasabi_lending_program = &ctx.accounts.wasabi_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
+
+     if position_info.protocol != Pubkey::default() && position_info.protocol != WASABI_LENDING_PROGRAM {
+        return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
+    }
 
     if smart_wallet.agent != user.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
@@ -110,10 +113,6 @@ pub fn deposit(
 
     if allowed_token_data.is_locked {
         return Err(SolanaLendingError::TokenAlreadyLocked.into());
-    }
-
-    if wasabi_lending_program.key() != WASABI_LENDING_PROGRAM {
-        return Err(SolanaLendingError::InvalidProgram.into());
     }
 
     // get balance 
@@ -170,6 +169,7 @@ pub fn deposit(
         signer_seeds
     ).map_err(|_| SolanaLendingError::CpiToWasabiLendingProgramFailed)?;
 
+    position_info.protocol = WASABI_LENDING_PROGRAM;
     position_info.total_deposited += token_balance;
     Ok(())
 }

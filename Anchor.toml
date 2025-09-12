@@ -6,7 +6,7 @@ seeds = false
 skip-lint = false
 
 [programs.devnet]
-solana_lending = "Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U"
+solana_lending = "6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT"
 
 [registry]
 url = "https://api.apr.dev"

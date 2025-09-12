@@ -1,5 +1,5 @@
 {
-  "address": "Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U",
+  "address": "6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT",
   "metadata": {
     "name": "solana_lending",
     "version": "0.1.0",
@@ -1948,16 +1948,16 @@
       ]
     },
     {
-      "name": "deposit",
+      "name": "deposit_to_smart_wallet",
       "discriminator": [
-        242,
-        35,
-        198,
-        137,
-        82,
-        225,
-        242,
-        182
+        99,
+        208,
+        79,
+        207,
+        229,
+        18,
+        254,
+        9
       ],
       "accounts": [
         {
@@ -1990,7 +1990,6 @@
         },
         {
           "name": "bank_smart_wallet",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -3009,7 +3008,6 @@
       "accounts": [
         {
           "name": "config",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -3062,8 +3060,7 @@
           "signer": true
         },
         {
-          "name": "token_mint",
-          "writable": true
+          "name": "token_mint"
         },
         {
           "name": "token_program",
@@ -7288,21 +7285,26 @@
     },
     {
       "code": 6008,
+      "name": "TokenAlreadyDepositToAnotherProtocol",
+      "msg": "The token has already been deposited to another protocol."
+    },
+    {
+      "code": 6009,
       "name": "InsufficientWithdrawAmount",
       "msg": "Withdraw failed: received less than requested."
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "CpiToJupiterLendingProgramFailed",
       "msg": "CPI call to Jupiter Lending Program failed."
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "CpiToSaveLendingProgramFailed",
       "msg": "CPI call to Save Lending Program failed."
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "CpiToWasabiLendingProgramFailed",
       "msg": "CPI call to Wasabi Lending Program failed."
     }
@@ -7408,11 +7410,11 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "total_deposited",
-            "type": "u64"
+            "name": "protocol",
+            "type": "pubkey"
           },
           {
-            "name": "withdrawn",
+            "name": "total_deposited",
             "type": "u64"
           },
           {

@@ -20,7 +20,7 @@ import { config } from "process";
 const solanaLendingIdl = JSON.parse(fs.readFileSync(path.resolve('./sdk/protocol/solana_lending/solana_lending.json'), 'utf-8'));
 
 const PROGRAM_ID = {
-    solanaLending: new PublicKey("Mkb5ZuwjapSiBg5Brsc9Tw43fKgp8hwy2Zbsa3EuZ4U"),
+    solanaLending: new PublicKey("6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT"),
     jupiterLend : new PublicKey("7tjE28izRUjzmxC1QNXnNwcc4N82CNYCexf3k8mw67s3"),
     saveLend : new PublicKey("ALend7Ketfx5bxh6ghsCDXAoDrhvEmsXT3cynB6aPLgx"),
 }
@@ -305,9 +305,9 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
             systemProgram : SystemProgram.programId,
         }),
 
-        deposit: (
+        depositToSamartWallet: (
             tokenMint : PublicKey,
-        ) => solanaLendingProgram.methods.deposit(
+        ) => solanaLendingProgram.methods.depositToSmartWallet(
         ).accountsPartial({
             smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),
             bankSmartWallet : SOLANA_LENDING_ACCOUNTS.bankSmartWalletPda(provider.publicKey),
@@ -416,7 +416,6 @@ export const SOLANA_LENDING_PROGRAM = (provider : AnchorProvider) => {
         userWithdrawFromSave: (
             tokenMint : PublicKey,
         ) => solanaLendingProgram.methods.userWithdrawFromSave(
-
         ).accountsPartial({
             config : SOLANA_LENDING_ACCOUNTS.configPda,
             smartWallet : SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey),

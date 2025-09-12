@@ -9,7 +9,7 @@ use anchor_spl::{
     token_interface::{Mint,TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, POSITION_INFO_SEED, SAVE_LENDING_PROGRAM, SMART_WALLET_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, POSITION_INFO_SEED, SAVE_LENDING_PROGRAM, SAVE_LEND_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
     states::{AllowedToken, PositionInfo, SmartWallet}
 };
@@ -106,6 +106,10 @@ pub fn deposit(
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
 
+    if position_info.protocol != Pubkey::default() && position_info.protocol != SAVE_LENDING_PROGRAM {
+        return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
+    }
+
     if smart_wallet.agent != bot.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
@@ -122,9 +126,6 @@ pub fn deposit(
         return Err(SolanaLendingError::TokenAlreadyLocked.into());
     }
 
-    if save_lending_program.key() != SAVE_LENDING_PROGRAM {
-        return Err(SolanaLendingError::InvalidProgram.into());
-    }
     // get balance 
     let token_balance = ctx.accounts.bank_smart_wallet_token_ata.amount;
     let mut instruction_data = get_deposit_discriminator();
@@ -175,5 +176,6 @@ pub fn deposit(
     ).map_err(|_|SolanaLendingError::CpiToSaveLendingProgramFailed)?;
 
     position_info.total_deposited += token_balance;
+    position_info.protocol = SAVE_LENDING_PROGRAM;
     Ok(())
 }

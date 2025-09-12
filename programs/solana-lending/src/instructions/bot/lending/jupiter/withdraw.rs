@@ -290,7 +290,6 @@ pub fn withdraw (
             performance_fee
         ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
     }
-    position_info.withdrawn = 0;
     position_info.total_deposited = 0;
 
     Ok(())
