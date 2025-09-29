@@ -5,12 +5,12 @@ use anchor_spl::{
 };  
 
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, CONFIG_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, CONFIG_SEED, WASABI_LEND_SEED}, 
     states::{config::Config, AllowedToken},  
 };
 
 #[derive(Accounts)]
-pub struct LockAllowedToken<'info> {
+pub struct LockWasabiAllowedToken<'info> {
     #[account(
         seeds = [CONFIG_SEED],
         bump
@@ -19,7 +19,7 @@ pub struct LockAllowedToken<'info> {
 
     #[account(
         mut,
-        seeds = [ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
+        seeds = [WASABI_LEND_SEED, ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
         bump,
         constraint = allowed_token.token_mint == token_mint.key() 
     )]
@@ -32,7 +32,7 @@ pub struct LockAllowedToken<'info> {
 }
 
 pub fn lock_allowed_token(
-    ctx: Context<LockAllowedToken>,
+    ctx: Context<LockWasabiAllowedToken>,
     is_lock: bool,
 ) -> Result<()> {
     let allowed_token = &mut ctx.accounts.allowed_token;

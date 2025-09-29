@@ -62,5 +62,6 @@ pub fn deposit_to_smart_wallet(
         &ctx.accounts.token_program,
         deposit_amount,
     )?;
+
     Ok(())
 }

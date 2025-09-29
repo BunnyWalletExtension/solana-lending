@@ -9,7 +9,7 @@ pub mod utils;
 
 use instructions::*;
 use states::*;
-declare_id!("6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT");
+declare_id!("2SA95A2LaKELTXoBTgsLc3cEcQ2ugfVwnTVhZmX7t4vL");
 
 #[program]
 pub mod solana_lending {
@@ -20,11 +20,15 @@ pub mod solana_lending {
         ctx: Context<Initialize>,
         bot_server: Pubkey,
         fee_wallet: Pubkey,
+        fee_token_mint: Pubkey,
+        fee_amount: u64,
     ) -> Result<()> {
         instructions::protocol::initialize::initialize(
             ctx, 
             bot_server,
-            fee_wallet
+            fee_wallet,
+            fee_token_mint,
+            fee_amount,
         )
     }
 
@@ -38,35 +42,36 @@ pub mod solana_lending {
         )
     }
 
-    pub fn add_allowed_token(
-        ctx: Context<AddAllowedToken>,
-    ) -> Result<()> {
-        instructions::protocol::add_allowed_token::add_allowed_token(ctx)
+    pub fn switch_agent(ctx: Context<SwitchAgent>) -> Result<()> {
+        instructions::protocol::switch_agent::switch_agent(ctx)
     }
 
-    pub fn lock_allowed_token(
-        ctx: Context<LockAllowedToken>,
-        is_lock: bool,
-    ) -> Result<()> {
-        instructions::protocol::lock_allowed_token::lock_allowed_token(
-            ctx,
-            is_lock
-        )
-    }
-
-    // update fee config 
     // Jupiter 
      pub fn update_jupiter_fee_config(
         ctx: Context<UpdateJupiterFeeConfig>,
         simple_earn_performance_fee_percent : u64,
         pro_earn_performance_fee_percent : u64,
-        management_fee : u64
     ) -> Result<()> {
         instructions::protocol::lending::jupiter::update_jupiter_fee_config(
             ctx,
             simple_earn_performance_fee_percent,
             pro_earn_performance_fee_percent,
-            management_fee,
+        )
+    }
+
+    pub fn add_jupiter_allowed_token(
+        ctx: Context<AddJupiterAllowedToken>,
+    ) -> Result<()> {
+        instructions::protocol::lending::jupiter::add_allowed_token::add_allowed_token(ctx)
+    }
+
+    pub fn lock_jupiter_allowed_token(
+        ctx: Context<LockJupiterAllowedToken>,
+        is_lock: bool
+    ) -> Result<()> {
+        instructions::protocol::lending::jupiter::lock_allowed_token::lock_allowed_token(
+            ctx,
+            is_lock
         )
     }
 
@@ -74,14 +79,28 @@ pub mod solana_lending {
      pub fn update_save_fee_config(
         ctx: Context<UpdateSaveFeeConfig>,
         simple_earn_performance_fee_percent : u64,
-        pro_earn_performance_fee_percent : u64,
-        management_fee : u64
+        pro_earn_performance_fee_percent : u64
     ) -> Result<()> {
         instructions::protocol::lending::save::update_save_fee_config(
             ctx,
             simple_earn_performance_fee_percent,
             pro_earn_performance_fee_percent,
-            management_fee,
+        )
+    }
+
+    pub fn add_save_allowed_token(
+        ctx: Context<AddSaveAllowedToken>
+    ) -> Result<()> {
+        instructions::protocol::lending::save::add_allowed_token::add_allowed_token(ctx)
+    }
+
+    pub fn lock_save_allowed_token(
+        ctx: Context<LockSaveAllowedToken>,
+        is_lock: bool
+    ) -> Result<()> {
+        instructions::protocol::lending::save::lock_allowed_token::lock_allowed_token(
+            ctx,
+            is_lock
         )
     }
 
@@ -89,41 +108,28 @@ pub mod solana_lending {
      pub fn update_wasabi_fee_config(
         ctx: Context<UpdateWasabiFeeConfig>,
         simple_earn_performance_fee_percent : u64,
-        pro_earn_performance_fee_percent : u64,
-        management_fee : u64
+        pro_earn_performance_fee_percent : u64
     ) -> Result<()> {
         instructions::protocol::lending::wasabi::update_wasabi_fee_config(
             ctx,
             simple_earn_performance_fee_percent,
             pro_earn_performance_fee_percent,
-            management_fee,
         )
     }
 
-    // withdraw_fee 
-    // Jupiter 
-    pub fn jupiter_withdraw_fee(
-        ctx : Context<JupiterWithdrawFee>, 
+    pub fn add_wasabi_allowed_token(
+        ctx: Context<AddWasabiAllowedToken>,
     ) -> Result<()> {
-        instructions::protocol::lending::jupiter::jupiter_withdraw_fee(
-            ctx, 
-        )
+        instructions::protocol::lending::wasabi::add_allowed_token::add_allowed_token(ctx)
     }
 
-    // Save 
-     pub fn save_withdraw_fee(
-        ctx : Context<SaveWithdrawFee>, 
+    pub fn lock_wasabi_allowed_token(
+        ctx: Context<LockWasabiAllowedToken>,
+        is_lock: bool
     ) -> Result<()> {
-        instructions::protocol::lending::save::save_withdraw_fee(
-            ctx, 
-        )
-    }
-    // Wasabi 
-     pub fn wasabi_withdraw_fee(
-        ctx : Context<WasabiWithdrawFee>, 
-    ) -> Result<()> {
-        instructions::protocol::lending::wasabi::wasabi_withdraw_fee(
-            ctx, 
+        instructions::protocol::lending::wasabi::lock_allowed_token::lock_allowed_token(
+            ctx,
+            is_lock
         )
     }
 
@@ -133,8 +139,8 @@ pub mod solana_lending {
         instructions::user::init_smart_wallet::init_smart_wallet(ctx) 
     }
 
-    pub fn switch_agent(ctx: Context<SwichAgent>) -> Result<()> {
-        instructions::user::switch_agent::switch_agent(ctx)
+    pub fn request_switch_agent(ctx: Context<RequestSwitchAgent>) -> Result<()> {
+        instructions::user::request_switch_agent::request_switch_agent(ctx)
     }
 
     // deposit token from normal wallet to smart wallet 
@@ -146,7 +152,7 @@ pub mod solana_lending {
         ctx: Context<ExecuteInstruction>,
         program_id: Pubkey,
         account : Vec<InstructionAccountMeta>,
-        data: Vec<u8>,
+        data: Vec<u8>
     ) -> Result<()> {
         instructions::user::execute_instruction::execute_instruction(
             ctx,
@@ -156,85 +162,65 @@ pub mod solana_lending {
         )
     }
 
-    pub fn user_deposit_to_jupiter(
-        ctx : Context<UserDepositToJupiter>, 
+    pub fn deposit_to_jupiter(
+        ctx : Context<DepositToJupiter>, 
+        deposit_amount : u64
     ) -> Result<()> {
         instructions::user::lending::jupiter::deposit(
             ctx, 
+            deposit_amount,
         )
     }
 
-    pub fn user_withdraw_from_jupiter(
-        ctx : Context<UserWithdrawFromJupiter>, 
+    pub fn withdraw_from_jupiter(
+        ctx : Context<WithdrawFromJupiter>, 
+        withdraw_amount : u64
     ) -> Result<()> {
         instructions::user::lending::jupiter::withdraw(
             ctx, 
+            withdraw_amount
         )
     }
 
-    pub fn user_deposit_to_save(
-        ctx : Context<UserDepositToSave>
+    pub fn deposit_to_save(
+        ctx : Context<DepositToSave>,
+        deposit_amount : u64,
     ) -> Result<()> {
         instructions::user::lending::save::deposit(
             ctx,
+            deposit_amount,
         )
     }
 
-    pub fn user_withdraw_from_save(
-        ctx : Context<UserWithdrawFromSave>
+    pub fn withdraw_from_save(
+        ctx : Context<WithdrawFromSave>,
+        withdraw_amount : u64
     ) -> Result<()> {
         instructions::user::lending::save::withdraw(
             ctx,
+            withdraw_amount
         )
     }
 
-    pub fn user_deposit_to_wasabi(
-        ctx : Context<UserDepositToWasabi>, 
+    pub fn deposit_to_wasabi(
+        ctx : Context<DepositToWasabi>, 
+        deposit_amount : u64
     ) -> Result<()> {
         instructions::user::lending::wasabi::deposit(
             ctx, 
+            deposit_amount
         )
     }
 
-    pub fn user_withdraw_from_wasabi(
-        ctx : Context<UserWithdrawFromWasabi>, 
+    pub fn withdraw_from_wasabi(
+        ctx : Context<WithdrawFromWasabi>, 
+        withdraw_amount : u64
     ) -> Result<()> {
         instructions::user::lending::wasabi::withdraw(
             ctx, 
+            withdraw_amount
         )
     }
     
-    // bot instrucstion 
-    pub fn bot_deposit_to_jupiter(
-        ctx : Context<BotDepositToJupiter>, 
-    ) -> Result<()> {
-        instructions::bot::lending::jupiter::deposit(
-            ctx, 
-        )
-    }
-
-    pub fn bot_withdraw_from_jupiter(
-        ctx : Context<BotWithdrawFromJupiter>, 
-    ) -> Result<()> {
-        instructions::bot::lending::jupiter::withdraw(
-            ctx, 
-        )
-    }
-
-    pub fn bot_deposit_to_save(
-        ctx : Context<BotDepositToSave>,
-    ) -> Result<()> {
-        instructions::bot::lending::save::deposit(
-            ctx,
-        )
-    }
-
-    pub fn bot_withdraw_from_save(
-        ctx : Context<BotWithdrawFromSave>,
-    ) -> Result<()> {
-        instructions::bot::lending::save::withdraw(
-            ctx,
-        )
-    }
 }
 

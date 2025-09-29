@@ -17,7 +17,7 @@ use crate::{
 };
 
 #[derive(Accounts)]
-pub struct UserWithdrawFromJupiter<'info> {
+pub struct WithdrawFromJupiter<'info> {
     #[account(
         seeds = [CONFIG_SEED],
         bump
@@ -72,7 +72,7 @@ pub struct UserWithdrawFromJupiter<'info> {
 
     ///CHECK:
     #[account(
-        seeds = [ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
+        seeds = [JUPITER_LEND_SEED, ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
         bump,
     )]
     pub allowed_token : AccountInfo<'info>,
@@ -124,8 +124,11 @@ pub struct UserWithdrawFromJupiter<'info> {
     ///CHECK:
     pub jupiter_lending_program: UncheckedAccount<'info>,
 
+    ///CHECK:
+    pub user : AccountInfo<'info>,
+
     #[account(mut)]
-    pub user: Signer<'info>,
+    pub agent: Signer<'info>,
     
     #[account(mut)]
     pub ftoken_mint: InterfaceAccount<'info, Mint>,
@@ -135,23 +138,34 @@ pub struct UserWithdrawFromJupiter<'info> {
     pub system_program: Program<'info, System>,
 }
 
+fn get_deposit_discriminator() -> Vec<u8> {
+    // discriminator = sha256("global:deposit")[0..8]
+    vec![242, 35, 198, 137, 82, 225, 242, 182]
+}
+
 fn get_withdraw_discriminator() -> Vec<u8> {
     // discriminator = sha256("global:withdraw")[0..8]
     vec![183, 18, 70, 156, 148, 109, 161, 34]
 }
 
 pub fn withdraw (
-    ctx : Context<UserWithdrawFromJupiter>,
+    ctx : Context<WithdrawFromJupiter>,
+    withdraw_amount : u64
 ) -> Result<()> {
-    //let config = &ctx.accounts.config;
+    let config = &ctx.accounts.config;
     let fee_config = &ctx.accounts.fee_config;
     let smart_wallet = &ctx.accounts.smart_wallet;
+    let agent = &ctx.accounts.agent;
     let user = &ctx.accounts.user;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
     let jupiter_lending_program = &ctx.accounts.jupiter_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
    
+    if user.key() != agent.key() && config.bot_server != agent.key() {
+        return Err(SolanaLendingError::UnauthorizedAgent.into());
+    }
+
     // get token balance before withdraw token from Jupiter
     let token_balance_before = ctx.accounts.bank_smart_wallet_token_ata.amount;
 
@@ -166,10 +180,11 @@ pub fn withdraw (
     if jupiter_lending_program.key() != JUPITER_LENDING_PROGRAM {
         return Err(SolanaLendingError::InvalidProgram.into());
     }
+
     // withdraw 
     //let ftoken_balance = &ctx.accounts.bank_smart_wallet_ftoken_ata.amount;
-    let mut instruction_data = get_withdraw_discriminator();
-    instruction_data.extend_from_slice(&u64::MAX.to_le_bytes());
+    let mut withdraw_instruction_data = get_withdraw_discriminator();
+    withdraw_instruction_data.extend_from_slice(&u64::MAX.to_le_bytes());
 
     let account_metas = vec![
         // signer (mutable, signer)
@@ -210,10 +225,10 @@ pub fn withdraw (
         AccountMeta::new_readonly(ctx.accounts.system_program.key(), false),
     ];
 
-    let instruction = Instruction {
+    let withdraw_instruction = Instruction {
         program_id : jupiter_lending_program.key(),
         accounts : account_metas,
-        data : instruction_data,
+        data : withdraw_instruction_data,
     };
 
     let authority = ctx.accounts.user.key();
@@ -224,7 +239,7 @@ pub fn withdraw (
     ]];
 
     invoke_signed(
-        &instruction, 
+        &withdraw_instruction, 
         &[
             ctx.accounts.bank_smart_wallet.to_account_info(),
             ctx.accounts.bank_smart_wallet_ftoken_ata.to_account_info(),
@@ -254,7 +269,12 @@ pub fn withdraw (
     let token_balance_after = &ctx.accounts.bank_smart_wallet_token_ata.amount;
     let received_amount = token_balance_after.checked_sub(token_balance_before)
         .ok_or(SolanaLendingError::Overflow)?;
-
+    
+    // check withdraw amount
+    if received_amount < withdraw_amount {
+        return Err(SolanaLendingError::InsufficientWithdrawAmount.into());
+    }
+    
     // calculate profit 
     let profit = if received_amount < position_info.total_deposited {
         0
@@ -263,15 +283,18 @@ pub fn withdraw (
             .checked_sub(position_info.total_deposited)
             .ok_or(SolanaLendingError::Overflow)?
     };
+
     // calculate and transfer performance fee
-    let performance_fee = if smart_wallet.agent != user.key() {
+    let performance_fee_percent = if smart_wallet.agent != user.key() {
         fee_config.pro_earn_performance_fee_percent
     } else {
         fee_config.simple_earn_performance_fee_percent
     };
-    if performance_fee != 0 {
-        let performance_fee = profit
-        .checked_mul(performance_fee.into())
+
+    let mut performance_fee = 0;        
+    if performance_fee_percent != 0 {
+        performance_fee = profit
+        .checked_mul(performance_fee_percent.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 
@@ -289,8 +312,89 @@ pub fn withdraw (
         ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
     }
      
-    position_info.protocol = Pubkey::default();
-    position_info.total_deposited = 0;
+    // deposit 
+    let deposit_amount = received_amount
+        .checked_sub(performance_fee)
+        .and_then(|v| v.checked_sub(withdraw_amount))
+        .ok_or(SolanaLendingError::Overflow)?;
+    msg!("deposit_amount : {}", deposit_amount);
+    msg!("deposit_amount : {}", received_amount);
+    msg!("deposit_amount : {}", position_info.total_deposited);
+    if deposit_amount > 0 {
+        msg!("deposit_amount : {}", deposit_amount);
+        let mut deposit_instruction_data = get_deposit_discriminator();
+        deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());
 
+        let deposit_account_metas = vec![
+            // signer (mutable, signer)
+            AccountMeta::new(bank_smart_wallet.key(), true),
+            // depositor_token_account (mutable)
+            AccountMeta::new(ctx.accounts.bank_smart_wallet_token_ata.key(), false),
+            // recipient_token_account (mutable) 
+            AccountMeta::new(ctx.accounts.bank_smart_wallet_ftoken_ata.key(), false),
+            // mint (readonly) - underlying token mint
+            AccountMeta::new_readonly(ctx.accounts.token_mint.key(), false),
+            // lending_admin (readonly)
+            AccountMeta::new_readonly(ctx.accounts.lending_admin.key(), false),
+            // lending (mutable)
+            AccountMeta::new(ctx.accounts.lending.key(), false),
+            // f_token_mint (mutable)
+            AccountMeta::new(ctx.accounts.ftoken_mint.key(), false),
+            // supply_token_reserves_liquidity (mutable)
+            AccountMeta::new(ctx.accounts.supply_token_reserves_liquidity.key(), false),
+            // lending_supply_position_on_liquidity (mutable)
+            AccountMeta::new(ctx.accounts.lending_supply_position_on_liquidity.key(), false),
+            // rate_model (readonly)
+            AccountMeta::new_readonly(ctx.accounts.rate_model.key(), false),
+            // vault (mutable)
+            AccountMeta::new(ctx.accounts.vault.key(), false),
+            // liquidity (mutable)
+            AccountMeta::new(ctx.accounts.liquidity.key(), false),
+            // liquidity_program (mutable)
+            AccountMeta::new(ctx.accounts.liquidity_program.key(), false),
+            // rewards_rate_model (readonly)
+            AccountMeta::new_readonly(ctx.accounts.rewards_rate_model.key(), false),
+            // token_program
+            AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
+            // associated_token_program
+            AccountMeta::new_readonly(ctx.accounts.associated_token_program.key(), false),
+            // system_program
+            AccountMeta::new_readonly(ctx.accounts.system_program.key(), false),
+        ];
+
+        let deposit_instruction = Instruction {
+            program_id : jupiter_lending_program.key(),
+            accounts : deposit_account_metas,
+            data : deposit_instruction_data,
+        };
+
+        invoke_signed(
+            &deposit_instruction, 
+            &[
+                ctx.accounts.bank_smart_wallet.to_account_info(),
+                ctx.accounts.bank_smart_wallet_token_ata.to_account_info(),
+                ctx.accounts.bank_smart_wallet_ftoken_ata.to_account_info(),
+                ctx.accounts.token_mint.to_account_info(),
+                ctx.accounts.lending_admin.to_account_info(),
+                ctx.accounts.lending.to_account_info(),
+                ctx.accounts.ftoken_mint.to_account_info(),
+                ctx.accounts.supply_token_reserves_liquidity.to_account_info(),
+                ctx.accounts.lending_supply_position_on_liquidity.to_account_info(),
+                ctx.accounts.rate_model.to_account_info(),
+                ctx.accounts.vault.to_account_info(),
+                ctx.accounts.liquidity.to_account_info(),
+                ctx.accounts.liquidity_program.to_account_info(),
+                ctx.accounts.rewards_rate_model.to_account_info(),
+                ctx.accounts.token_program.to_account_info(),
+                ctx.accounts.associated_token_program.to_account_info(),
+                ctx.accounts.system_program.to_account_info(),
+            ], 
+            signer_seeds
+        ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
+        position_info.total_deposited = deposit_amount;
+    } else {
+        position_info.protocol = Pubkey::default();
+        position_info.total_deposited = 0;
+    }
     Ok(())
 }

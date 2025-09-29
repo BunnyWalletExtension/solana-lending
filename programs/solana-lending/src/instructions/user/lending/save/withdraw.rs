@@ -11,12 +11,12 @@ use anchor_spl::{
 use crate::{
     constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, FEE_CONFIG_SEED, POSITION_INFO_SEED, SAVE_LENDING_PROGRAM, SAVE_LEND_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
-    instructions::SaveFeeConfig, 
+    instructions::{SaveFeeConfig}, 
     states::{AllowedToken, Config, PositionInfo, SmartWallet}, 
     utils::token_transfer_with_signer
 };
 #[derive(Accounts)]
-pub struct UserWithdrawFromSave<'info> {
+pub struct WithdrawFromSave<'info> {
     #[account(
         seeds = [CONFIG_SEED],
         bump
@@ -71,7 +71,7 @@ pub struct UserWithdrawFromSave<'info> {
 
     ///CHECK:
     #[account(
-        seeds = [ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
+        seeds = [SAVE_LEND_SEED ,ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
         bump,
     )]
     pub allowed_token : AccountInfo<'info>,
@@ -99,8 +99,11 @@ pub struct UserWithdrawFromSave<'info> {
     #[account(mut)]
     pub derived_lending_market_authority: AccountInfo<'info>,
 
+   ///CHECK:
+    pub user : AccountInfo<'info>,
+
     #[account(mut)]
-    pub user: Signer<'info>,
+    pub agent: Signer<'info>,
     
     #[account(mut)]
     pub ctoken_mint: InterfaceAccount<'info, Mint>,
@@ -110,22 +113,31 @@ pub struct UserWithdrawFromSave<'info> {
     pub system_program: Program<'info, System>,
 }
 
+fn get_deposit_discriminator() -> Vec<u8> {
+    vec![4]
+}
+
 fn get_withdraw_discriminator() -> Vec<u8> {
     vec![5]
 }
 
 pub fn withdraw (
-    ctx : Context<UserWithdrawFromSave>,
+    ctx : Context<WithdrawFromSave>,
+    withdraw_amount : u64
 ) -> Result<()> {
-
+    let config = &ctx.accounts.config;
     let fee_config = &ctx.accounts.fee_config;
     let smart_wallet = &ctx.accounts.smart_wallet;
+    let agent = &ctx.accounts.agent;
     let user = &ctx.accounts.user;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
     let save_lending_program = &ctx.accounts.save_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
 
+    if user.key() != agent.key() && config.bot_server != agent.key() {
+        return Err(SolanaLendingError::UnauthorizedAgent.into());
+    }
     // get token balance before withdraw token from Jupiter
     let token_balance_before = ctx.accounts.bank_smart_wallet_token_ata.amount;
     let ctoken_balance_before = ctx.accounts.bank_smart_wallet_ctoken_ata.amount;
@@ -142,10 +154,10 @@ pub fn withdraw (
         return Err(SolanaLendingError::InvalidProgram.into());
     }
     // withdraw 
-    let mut instruction_data = get_withdraw_discriminator();
-    instruction_data.extend_from_slice(&ctoken_balance_before.to_le_bytes());
+    let mut withdraw_instruction_data = get_withdraw_discriminator();
+    withdraw_instruction_data.extend_from_slice(&ctoken_balance_before.to_le_bytes());
 
-    let account_metas = vec![
+    let withdraw_account_metas = vec![
         AccountMeta::new(ctx.accounts.bank_smart_wallet_ctoken_ata.key(), false),
         AccountMeta::new(ctx.accounts.bank_smart_wallet_token_ata.key(), false),
         AccountMeta::new(ctx.accounts.reserve_account.key(), false),
@@ -159,10 +171,10 @@ pub fn withdraw (
         AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
     ];
 
-     let instruction = Instruction {
+    let withdraw_instruction = Instruction {
         program_id : save_lending_program.key(),
-        accounts : account_metas,
-        data : instruction_data,
+        accounts : withdraw_account_metas,
+        data : withdraw_instruction_data,
     };
 
     let authority = ctx.accounts.user.key();
@@ -173,7 +185,7 @@ pub fn withdraw (
     ]];
 
     invoke_signed(
-        &instruction, 
+        &withdraw_instruction, 
         &[
             ctx.accounts.bank_smart_wallet_ctoken_ata.to_account_info(),
             ctx.accounts.bank_smart_wallet_token_ata.to_account_info(),
@@ -194,7 +206,12 @@ pub fn withdraw (
     let token_balance_after = &ctx.accounts.bank_smart_wallet_token_ata.amount;
     let received_amount = token_balance_after.checked_sub(token_balance_before)
         .ok_or(SolanaLendingError::Overflow)?;
-
+    //msg!("received_amount:{}", received_amount);
+    // check withdraw amount
+    if received_amount < withdraw_amount {
+        return Err(SolanaLendingError::InsufficientWithdrawAmount.into());
+    }
+    
     // calculate profit 
     let profit = if received_amount < position_info.total_deposited {
         0
@@ -205,14 +222,16 @@ pub fn withdraw (
     };
 
     // calculate and transfer performance fee
-    let performance_fee = if smart_wallet.agent != user.key() {
+    let performance_fee_percent = if smart_wallet.agent != user.key() {
         fee_config.pro_earn_performance_fee_percent
     } else {
         fee_config.simple_earn_performance_fee_percent
     };
-    if performance_fee != 0 {
-        let performance_fee = profit
-        .checked_mul(performance_fee.into())
+
+    let mut performance_fee = 0;    
+    if performance_fee_percent != 0 {
+        performance_fee = profit
+        .checked_mul(performance_fee_percent.into())
         .and_then(|v| v.checked_div(100))
         .ok_or(SolanaLendingError::Overflow)?;
 
@@ -230,7 +249,63 @@ pub fn withdraw (
         ).map_err(|_|SolanaLendingError::CpiToSaveLendingProgramFailed)?;
     }
      
-    position_info.protocol = Pubkey::default();
-    position_info.total_deposited = 0;
+    // deposit
+    let deposit_amount = received_amount
+        .checked_sub(performance_fee)
+        .and_then(|v| v.checked_sub(withdraw_amount))
+        .ok_or(SolanaLendingError::Overflow)?;
+    if deposit_amount > 0 {
+        let mut deposit_instruction_data = get_deposit_discriminator();
+        deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());
+
+        let deposit_account_metas = vec![
+            // user token ata (mutable)
+            AccountMeta::new(ctx.accounts.bank_smart_wallet_token_ata.key(), false),
+            AccountMeta::new(ctx.accounts.bank_smart_wallet_ctoken_ata.key(), false),
+            AccountMeta::new(ctx.accounts.reserve_account.key(), false),
+            AccountMeta::new(ctx.accounts.save_vault_token_ata.key(), false),
+            AccountMeta::new(ctx.accounts.ctoken_mint.key(), false),
+            AccountMeta::new_readonly(ctx.accounts.lending_market_account.key(), false),
+            AccountMeta::new_readonly(ctx.accounts.derived_lending_market_authority.key(), false),
+            // singer
+            AccountMeta::new_readonly(ctx.accounts.bank_smart_wallet.key(), true),
+            // token_program
+            AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
+        ];
+
+        let deposit_instruction = Instruction {
+            program_id : save_lending_program.key(),
+            accounts : deposit_account_metas,
+            data : deposit_instruction_data,
+        };
+        
+        let authority = ctx.accounts.user.key();
+        let signer_seeds: &[&[&[u8]]] = &[&[
+            BANK_SMART_WALLET_SEED,
+            authority.as_ref(),
+            &[ctx.accounts.smart_wallet.bump],
+        ]];
+
+        invoke_signed(
+            &deposit_instruction, 
+            &[
+                ctx.accounts.bank_smart_wallet_token_ata.to_account_info(),
+                ctx.accounts.bank_smart_wallet_ctoken_ata.to_account_info(),
+                ctx.accounts.reserve_account.to_account_info(),
+                ctx.accounts.save_vault_token_ata.to_account_info(),
+                ctx.accounts.ctoken_mint.to_account_info(),
+                ctx.accounts.lending_market_account.to_account_info(),
+                ctx.accounts.derived_lending_market_authority.to_account_info(),
+                ctx.accounts.bank_smart_wallet.to_account_info(),
+                ctx.accounts.token_program.to_account_info(),
+            ], 
+            signer_seeds
+        ).map_err(|_|SolanaLendingError::CpiToSaveLendingProgramFailed)?;
+        position_info.total_deposited = deposit_amount;
+    } else {
+        position_info.protocol = Pubkey::default();
+        position_info.total_deposited = 0;
+    }
+
     Ok(())
 }

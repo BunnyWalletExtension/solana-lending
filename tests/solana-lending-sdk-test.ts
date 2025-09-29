@@ -114,22 +114,22 @@ async function main() {
     // ).preInstructions([increase_priority]).rpc()
     // console.log(userDepositToJupiter_tx);
 
-    const userWithdrawFromJupiter = await solanaLendingProgram.userWithdrawFromJupiter(
-        ALLOWED_TOKENS.usdcMint,
-    ).preInstructions([increase_priority]).rpc()
-    console.log(userWithdrawFromJupiter);
+    // const userWithdrawFromJupiter = await solanaLendingProgram.userWithdrawFromJupiter(
+    //     ALLOWED_TOKENS.usdcMint,
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(userWithdrawFromJupiter);
 
-    const botDepositToJupiter_tx = await solanaLendingProgram.botDepositToJupiter(
-        provider.publicKey,
-        ALLOWED_TOKENS.usdcMint
-    ).preInstructions([increase_priority]).rpc()
-    console.log(botDepositToJupiter_tx);
+    // const botDepositToJupiter_tx = await solanaLendingProgram.botDepositToJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botDepositToJupiter_tx);
 
-    const botWithdrawFromJupiter_tx = await solanaLendingProgram.botWithdrawFromJupiter(
-        provider.publicKey,
-        ALLOWED_TOKENS.usdcMint
-    ).preInstructions([increase_priority]).rpc()
-    console.log(botWithdrawFromJupiter_tx);
+    // const botWithdrawFromJupiter_tx = await solanaLendingProgram.botWithdrawFromJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint
+    // ).preInstructions([increase_priority]).rpc()
+    // console.log(botWithdrawFromJupiter_tx);
     
     // const switchAgent_tx = await solanaLendingProgram.switchAgent(
     // ).preInstructions([increase_priority]).rpc()
@@ -221,6 +221,42 @@ async function main() {
     //     ALLOWED_TOKENS.wsolMint
     // ).preInstructions([increase_priority]).rpc()
     // console.log(botWithdrawFromSave_tx);
+
+
+    const balance_beforce = await provider.connection.getTokenAccountBalance(new PublicKey("FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW"))
+    console.log(balance_beforce);
+
+    const ix = await solanaLendingProgram.userWithdrawFromSave(
+        ALLOWED_TOKENS.wsolMint,
+    ).instruction()
+
+    console.log(ix);
+    const latestBlockhash = await provider.connection.getLatestBlockhash();
+
+    const message = new TransactionMessage({
+        payerKey: provider.publicKey,
+        recentBlockhash: latestBlockhash.blockhash,
+        instructions: [ix],
+    }).compileToV0Message();
+
+    // Chuyển thành VersionedTransaction
+    const tx = new VersionedTransaction(message);
+
+    tx.sign([provider.wallet.payer]);
+    // Simulate
+   const simResult = await provider.connection.simulateTransaction(tx, {
+    replaceRecentBlockhash: false,
+    sigVerify: true, // quan trọng
+    accounts: {
+        encoding: "base64",
+        addresses: [
+        "FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW",
+        ],
+    },
+    });
+
+   // console.log("Simulate result:", simResult);
+    
 }
 
 main()

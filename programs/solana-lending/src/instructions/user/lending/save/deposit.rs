@@ -9,12 +9,18 @@ use anchor_spl::{
     token_interface::{Mint,TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, POSITION_INFO_SEED, SAVE_LENDING_PROGRAM, SAVE_LEND_SEED, SMART_WALLET_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, POSITION_INFO_SEED, SAVE_LENDING_PROGRAM, SAVE_LEND_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
-    states::{AllowedToken, PositionInfo, SmartWallet}
+    states::{AllowedToken, Config, PositionInfo, SmartWallet}
 };
 #[derive(Accounts)]
-pub struct UserDepositToSave <'info> {
+pub struct DepositToSave <'info> {
+    #[account(
+        seeds = [CONFIG_SEED],
+        bump,
+    )]
+    pub config: Account<'info, Config>,
+
     #[account(
         seeds = [SMART_WALLET_SEED, user.key().as_ref()],
         bump
@@ -46,14 +52,14 @@ pub struct UserDepositToSave <'info> {
 
     ///CHECK:
     #[account(
-        seeds = [ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
+        seeds = [SAVE_LEND_SEED, ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
         bump,
     )]
     pub allowed_token : AccountInfo<'info>,
 
     #[account(
         init_if_needed,
-        payer = user,
+        payer = agent,
         space = 8 + std::mem::size_of::<PositionInfo>(),
         seeds = [POSITION_INFO_SEED, user.key().as_ref(), token_mint.key().as_ref()],
         bump
@@ -78,8 +84,12 @@ pub struct UserDepositToSave <'info> {
     ///CHECK:
     pub save_lending_program: UncheckedAccount<'info>,
 
+    ///CHECK:
+    pub user : AccountInfo<'info>,
+
     #[account(mut)]
-    pub user: Signer<'info>,
+    pub agent: Signer<'info>,
+
     #[account(mut)]
     pub ctoken_mint: InterfaceAccount<'info, Mint>,
     pub token_mint: InterfaceAccount<'info, Mint>,
@@ -93,10 +103,12 @@ fn get_deposit_discriminator() -> Vec<u8> {
 }
 
 pub fn deposit(
-    ctx : Context<UserDepositToSave>,
+    ctx : Context<DepositToSave>,
+    deposit_amount : u64,
 ) -> Result<()> { 
+    let config = &ctx.accounts.config;
     let smart_wallet = &ctx.accounts.smart_wallet;
-    let user = &ctx.accounts.user;
+    let agent = &ctx.accounts.agent;
     let save_lending_program = &ctx.accounts.save_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
@@ -105,7 +117,7 @@ pub fn deposit(
         return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
     }
 
-    if smart_wallet.agent != user.key() {
+    if smart_wallet.agent != agent.key() && config.bot_server != agent.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
 
@@ -121,12 +133,11 @@ pub fn deposit(
         return Err(SolanaLendingError::TokenAlreadyLocked.into());
     }
 
-    // get balance 
-    let token_balance = ctx.accounts.bank_smart_wallet_token_ata.amount;
-    let mut instruction_data = get_deposit_discriminator();
-    instruction_data.extend_from_slice(&token_balance.to_le_bytes());
+    // deposit
+    let mut deposit_instruction_data = get_deposit_discriminator();
+    deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());
 
-    let account_metas = vec![
+    let deposit_account_metas = vec![
         // user token ata (mutable)
         AccountMeta::new(ctx.accounts.bank_smart_wallet_token_ata.key(), false),
         AccountMeta::new(ctx.accounts.bank_smart_wallet_ctoken_ata.key(), false),
@@ -141,10 +152,10 @@ pub fn deposit(
         AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
     ];
 
-    let instruction = Instruction {
+    let deposit_instruction = Instruction {
         program_id : save_lending_program.key(),
-        accounts : account_metas,
-        data : instruction_data,
+        accounts : deposit_account_metas,
+        data : deposit_instruction_data,
     };
     
     let authority = ctx.accounts.user.key();
@@ -155,7 +166,7 @@ pub fn deposit(
     ]];
 
     invoke_signed(
-        &instruction, 
+        &deposit_instruction, 
         &[
             ctx.accounts.bank_smart_wallet_token_ata.to_account_info(),
             ctx.accounts.bank_smart_wallet_ctoken_ata.to_account_info(),
@@ -171,6 +182,6 @@ pub fn deposit(
     ).map_err(|_|SolanaLendingError::CpiToSaveLendingProgramFailed)?;
 
     position_info.protocol = SAVE_LENDING_PROGRAM;
-    position_info.total_deposited += token_balance;
+    position_info.total_deposited += deposit_amount;
     Ok(())
 }

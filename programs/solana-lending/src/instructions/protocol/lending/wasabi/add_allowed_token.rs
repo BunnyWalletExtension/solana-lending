@@ -2,11 +2,12 @@ use anchor_lang::prelude::*;
 use anchor_spl::token_interface::Mint;
 
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, CONFIG_SEED}, states::{config::Config, AllowedToken}
+    constants::{ALLOWED_TOKEN_SEED, CONFIG_SEED, WASABI_LEND_SEED}, 
+    states::{config::Config, AllowedToken}
 };
 
 #[derive(Accounts)]
-pub struct AddAllowedToken<'info> {
+pub struct AddWasabiAllowedToken<'info> {
     #[account(
         mut,
         seeds = [CONFIG_SEED],
@@ -18,7 +19,7 @@ pub struct AddAllowedToken<'info> {
         init,
         payer = authority,
         space = 8 + std::mem::size_of::<AllowedToken>(),
-        seeds = [ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
+        seeds = [WASABI_LEND_SEED, ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
         bump
     )]
     pub allowed_token: Account<'info, AllowedToken>,
@@ -32,7 +33,7 @@ pub struct AddAllowedToken<'info> {
 }
 
 pub fn add_allowed_token(
-    ctx: Context<AddAllowedToken>,
+    ctx: Context<AddWasabiAllowedToken>,
 ) -> Result<()> {
     
     let allowed_token = &mut ctx.accounts.allowed_token;

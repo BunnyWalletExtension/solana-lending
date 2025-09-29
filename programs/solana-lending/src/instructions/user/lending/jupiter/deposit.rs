@@ -1,7 +1,5 @@
 use anchor_lang::{
-    prelude::*, 
-    solana_program::{instruction::Instruction, program::invoke_signed}, 
-    system_program
+    prelude::{borsh::de, *}, solana_program::{instruction::Instruction, program::invoke_signed}, system_program
 };
 use anchor_spl::{
     associated_token::AssociatedToken, 
@@ -9,13 +7,19 @@ use anchor_spl::{
     token_interface::{Mint,TokenAccount}
 };
 use crate::{
-    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, JUPITER_LENDING_PROGRAM, JUPITER_LEND_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
+    constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, JUPITER_LENDING_PROGRAM, JUPITER_LEND_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED}, 
     errors::SolanaLendingError, 
-    states::{AllowedToken, PositionInfo, SmartWallet}
+    states::{AllowedToken, Config, PositionInfo, SmartWallet}
 };
 
 #[derive(Accounts)]
-pub struct UserDepositToJupiter<'info> {
+pub struct DepositToJupiter<'info> {
+    #[account(
+        seeds = [CONFIG_SEED],
+        bump,
+    )]
+    pub config: Account<'info, Config>,
+
     #[account(
         seeds = [SMART_WALLET_SEED, user.key().as_ref()],
         bump
@@ -46,14 +50,14 @@ pub struct UserDepositToJupiter<'info> {
     pub bank_smart_wallet_ftoken_ata: Box<InterfaceAccount<'info, TokenAccount>>,
     ///CHECK:
     #[account(
-        seeds = [ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
+        seeds = [JUPITER_LEND_SEED ,ALLOWED_TOKEN_SEED, token_mint.key().as_ref()],
         bump,
     )]
     pub allowed_token : AccountInfo<'info>,
 
     #[account(
         init_if_needed,
-        payer = user,
+        payer = agent,
         space = 8 + std::mem::size_of::<PositionInfo>(),
         seeds = [POSITION_INFO_SEED, user.key().as_ref(), token_mint.key().as_ref()],
         bump
@@ -97,8 +101,12 @@ pub struct UserDepositToJupiter<'info> {
     ///CHECK:
     pub jupiter_lending_program: UncheckedAccount<'info>,
 
+    ///CHECK:
+    pub user : AccountInfo<'info>,
+
     #[account(mut)]
-    pub user: Signer<'info>,
+    pub agent: Signer<'info>,
+
     #[account(mut)]
     pub ftoken_mint: InterfaceAccount<'info, Mint>,
     pub token_mint: InterfaceAccount<'info, Mint>,
@@ -113,11 +121,13 @@ fn get_deposit_discriminator() -> Vec<u8> {
 }
 
 pub fn deposit (
-    ctx : Context<UserDepositToJupiter>,
+    ctx : Context<DepositToJupiter>,
+    deposit_amount : u64
 ) -> Result<()> {
+    let config = &ctx.accounts.config;
     let smart_wallet = &ctx.accounts.smart_wallet;
     let bank_smart_wallet = &ctx.accounts.bank_smart_wallet;
-    let user = &ctx.accounts.user;
+    let agent = &ctx.accounts.agent;
     let jupiter_lending_program = &ctx.accounts.jupiter_lending_program;
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
@@ -126,7 +136,7 @@ pub fn deposit (
         return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
     }
 
-    if smart_wallet.agent != user.key() {
+    if smart_wallet.agent != agent.key() && config.bot_server != agent.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
 
@@ -142,13 +152,11 @@ pub fn deposit (
         return Err(SolanaLendingError::TokenAlreadyLocked.into());
     }
 
-    // get balance 
-    let token_balance = ctx.accounts.bank_smart_wallet_token_ata.amount;
     // deposit 
-    let mut instruction_data = get_deposit_discriminator();
-    instruction_data.extend_from_slice(&u64::MAX.to_le_bytes());
+    let mut deposit_instruction_data = get_deposit_discriminator();
+    deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());
 
-    let account_metas = vec![
+    let deposit_account_metas = vec![
         // signer (mutable, signer)
         AccountMeta::new(bank_smart_wallet.key(), true),
         // depositor_token_account (mutable)
@@ -185,10 +193,10 @@ pub fn deposit (
         AccountMeta::new_readonly(ctx.accounts.system_program.key(), false),
     ];
 
-    let instruction = Instruction {
+    let deposit_instruction = Instruction {
         program_id : jupiter_lending_program.key(),
-        accounts : account_metas,
-        data : instruction_data,
+        accounts : deposit_account_metas,
+        data : deposit_instruction_data,
     };
 
     let authority = ctx.accounts.user.key();
@@ -199,7 +207,7 @@ pub fn deposit (
     ]];
 
     invoke_signed(
-        &instruction, 
+        &deposit_instruction, 
         &[
             ctx.accounts.bank_smart_wallet.to_account_info(),
             ctx.accounts.bank_smart_wallet_token_ata.to_account_info(),
@@ -223,6 +231,6 @@ pub fn deposit (
     ).map_err(|_|SolanaLendingError::CpiToJupiterLendingProgramFailed)?;
 
     position_info.protocol = JUPITER_LENDING_PROGRAM;
-    position_info.total_deposited += token_balance; 
+    position_info.total_deposited += deposit_amount; 
     Ok(())
 }

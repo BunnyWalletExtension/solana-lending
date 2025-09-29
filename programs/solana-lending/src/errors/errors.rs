@@ -8,11 +8,17 @@ pub enum SolanaLendingError {
     #[msg("You are not the authorized agent of this smart wallet.")]
     UnauthorizedAgent,
 
+    #[msg("The smart wallet is in an invalid state for this operation.")]
+    InvalidState,
+
     #[msg("The specified token is already locked.")]
     TokenAlreadyLocked,
 
     #[msg("The provided token is not allowed.")]
     UnAllowedToken,
+
+    #[msg("Failed to create smart wallet.")]
+    SmartWalletCreationFailed,
 
     #[msg("The provided instruction is invalid.")]
     InvalidInstruction,

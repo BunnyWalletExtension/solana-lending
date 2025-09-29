@@ -25,6 +25,8 @@ pub fn initialize (
     ctx: Context<Initialize>,  
     bot_server: Pubkey, 
     fee_wallet: Pubkey,
+    fee_token_mint: Pubkey,
+    fee_amount: u64,
 ) -> Result<()> {
     
     let config = &mut ctx.accounts.config;
@@ -32,6 +34,8 @@ pub fn initialize (
     
     config.bot_server = bot_server;
     config.fee_wallet = fee_wallet;
+    config.fee_token_mint = fee_token_mint;
+    config.fee_amount = fee_amount;
 
     msg!("Vault initialized",);
 
