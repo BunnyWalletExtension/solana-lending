@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/solana_lending.json`.
  */
 export type SolanaLending = {
-  "address": "6nrq3sSQsjTyJuqbGTfwUhKAtbJPwqrboj1H9BJCzVYT",
+  "address": "2SA95A2LaKELTXoBTgsLc3cEcQ2ugfVwnTVhZmX7t4vL",
   "metadata": {
     "name": "solanaLending",
     "version": "0.1.0",
@@ -14,16 +14,16 @@ export type SolanaLending = {
   },
   "instructions": [
     {
-      "name": "addAllowedToken",
+      "name": "addJupiterAllowedToken",
       "discriminator": [
-        251,
-        246,
-        10,
-        17,
-        107,
-        5,
-        197,
-        69
+        80,
+        112,
+        60,
+        192,
+        20,
+        198,
+        192,
+        98
       ],
       "accounts": [
         {
@@ -50,6 +50,23 @@ export type SolanaLending = {
           "writable": true,
           "pda": {
             "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  74,
+                  85,
+                  80,
+                  73,
+                  84,
+                  69,
+                  82,
+                  95,
+                  76,
+                  69,
+                  78,
+                  68
+                ]
+              },
               {
                 "kind": "const",
                 "value": [
@@ -92,1318 +109,21 @@ export type SolanaLending = {
       "args": []
     },
     {
-      "name": "botDepositToJupiter",
+      "name": "addSaveAllowedToken",
       "discriminator": [
-        121,
-        230,
-        228,
-        17,
-        169,
-        54,
-        92,
-        24
-      ],
-      "accounts": [
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletFtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ftokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "bot"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "lendingAdmin",
-          "writable": true
-        },
-        {
-          "name": "lending",
-          "writable": true
-        },
-        {
-          "name": "supplyTokenReservesLiquidity",
-          "writable": true
-        },
-        {
-          "name": "lendingSupplyPositionOnLiquidity",
-          "writable": true
-        },
-        {
-          "name": "rateModel",
-          "writable": true
-        },
-        {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "liquidity",
-          "writable": true
-        },
-        {
-          "name": "liquidityProgram",
-          "writable": true
-        },
-        {
-          "name": "rewardsRateModel",
-          "writable": true
-        },
-        {
-          "name": "jupiterLendingProgram"
-        },
-        {
-          "name": "bot",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "user",
-          "writable": true
-        },
-        {
-          "name": "ftokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "botDepositToSave",
-      "discriminator": [
-        142,
-        171,
-        175,
-        99,
-        247,
-        156,
-        89,
-        183
-      ],
-      "accounts": [
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletCtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ctokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "reserveAccount",
-          "writable": true
-        },
-        {
-          "name": "saveVaultTokenAta",
-          "writable": true
-        },
-        {
-          "name": "lendingMarketAccount",
-          "writable": true
-        },
-        {
-          "name": "derivedLendingMarketAuthority",
-          "writable": true
-        },
-        {
-          "name": "saveLendingProgram"
-        },
-        {
-          "name": "bot",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "user",
-          "writable": true
-        },
-        {
-          "name": "ctokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "botWithdrawFromJupiter",
-      "discriminator": [
-        195,
-        141,
-        216,
-        11,
-        141,
-        254,
-        20,
-        31
-      ],
-      "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletFtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ftokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "feeConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  74,
-                  85,
-                  80,
-                  73,
-                  84,
-                  69,
-                  82,
-                  95,
-                  76,
-                  69,
-                  78,
-                  68
-                ]
-              },
-              {
-                "kind": "const",
-                "value": [
-                  70,
-                  69,
-                  69,
-                  95,
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "feeWallet"
-        },
-        {
-          "name": "feeWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "feeWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "lendingAdmin",
-          "writable": true
-        },
-        {
-          "name": "lending",
-          "writable": true
-        },
-        {
-          "name": "supplyTokenReservesLiquidity",
-          "writable": true
-        },
-        {
-          "name": "lendingSupplyPositionOnLiquidity",
-          "writable": true
-        },
-        {
-          "name": "rateModel",
-          "writable": true
-        },
-        {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "claimAccount",
-          "writable": true
-        },
-        {
-          "name": "liquidity",
-          "writable": true
-        },
-        {
-          "name": "liquidityProgram",
-          "writable": true
-        },
-        {
-          "name": "rewardsRateModel",
-          "writable": true
-        },
-        {
-          "name": "jupiterLendingProgram"
-        },
-        {
-          "name": "bot",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "user",
-          "writable": true
-        },
-        {
-          "name": "ftokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "botWithdrawFromSave",
-      "discriminator": [
-        99,
-        133,
-        74,
-        87,
-        59,
         154,
-        12,
-        62
+        152,
+        158,
+        45,
+        91,
+        130,
+        141,
+        88
       ],
       "accounts": [
         {
           "name": "config",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1421,249 +141,8 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
+          "name": "allowedToken",
           "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletCtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ctokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "feeConfig",
           "pda": {
             "seeds": [
               {
@@ -1683,10 +162,65 @@ export type SolanaLending = {
               {
                 "kind": "const",
                 "value": [
-                  70,
+                  65,
+                  76,
+                  76,
+                  79,
+                  87,
                   69,
-                  69,
+                  68,
                   95,
+                  84,
+                  79,
+                  75,
+                  69,
+                  78
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "tokenMint",
+          "writable": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "addWasabiAllowedToken",
+      "discriminator": [
+        95,
+        169,
+        74,
+        202,
+        135,
+        118,
+        198,
+        129
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
                   67,
                   79,
                   78,
@@ -1699,102 +233,26 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "feeWallet"
-        },
-        {
-          "name": "feeWalletTokenAta",
+          "name": "allowedToken",
           "writable": true,
           "pda": {
             "seeds": [
               {
-                "kind": "account",
-                "path": "feeWallet"
-              },
-              {
                 "kind": "const",
                 "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
+                  87,
+                  65,
+                  83,
+                  65,
+                  66,
+                  73,
                   95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
+                  76,
+                  69,
+                  78,
+                  68
                 ]
               },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
               {
                 "kind": "const",
                 "value": [
@@ -1821,81 +279,13 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "reserveAccount",
-          "writable": true
-        },
-        {
-          "name": "saveLendingProgram"
-        },
-        {
-          "name": "saveVaultTokenAta",
-          "writable": true
-        },
-        {
-          "name": "lendingMarketAccount",
-          "writable": true
-        },
-        {
-          "name": "derivedLendingMarketAuthority",
-          "writable": true
-        },
-        {
-          "name": "bot",
+          "name": "authority",
           "writable": true,
           "signer": true
         },
         {
-          "name": "user",
+          "name": "tokenMint",
           "writable": true
-        },
-        {
-          "name": "ctokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
           "name": "systemProgram",
@@ -1950,6 +340,837 @@ export type SolanaLending = {
               "name": "configureField"
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "depositToJupiter",
+      "discriminator": [
+        52,
+        229,
+        90,
+        101,
+        129,
+        24,
+        207,
+        242
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  67,
+                  79,
+                  78,
+                  70,
+                  73,
+                  71
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smartWallet",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bankSmartWallet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  66,
+                  65,
+                  78,
+                  75,
+                  95,
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bankSmartWalletTokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "bankSmartWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "bankSmartWalletFtokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "bankSmartWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "ftokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "allowedToken",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  74,
+                  85,
+                  80,
+                  73,
+                  84,
+                  69,
+                  82,
+                  95,
+                  76,
+                  69,
+                  78,
+                  68
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  65,
+                  76,
+                  76,
+                  79,
+                  87,
+                  69,
+                  68,
+                  95,
+                  84,
+                  79,
+                  75,
+                  69,
+                  78
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "positionInfo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  80,
+                  79,
+                  83,
+                  73,
+                  84,
+                  73,
+                  79,
+                  78,
+                  95,
+                  73,
+                  78,
+                  70,
+                  79
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "lendingAdmin",
+          "writable": true
+        },
+        {
+          "name": "lending",
+          "writable": true
+        },
+        {
+          "name": "supplyTokenReservesLiquidity",
+          "writable": true
+        },
+        {
+          "name": "lendingSupplyPositionOnLiquidity",
+          "writable": true
+        },
+        {
+          "name": "rateModel",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "liquidity",
+          "writable": true
+        },
+        {
+          "name": "liquidityProgram",
+          "writable": true
+        },
+        {
+          "name": "rewardsRateModel",
+          "writable": true
+        },
+        {
+          "name": "jupiterLendingProgram"
+        },
+        {
+          "name": "user"
+        },
+        {
+          "name": "agent",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "ftokenMint",
+          "writable": true
+        },
+        {
+          "name": "tokenMint"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "depositAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "depositToSave",
+      "discriminator": [
+        175,
+        89,
+        185,
+        21,
+        245,
+        90,
+        70,
+        184
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  67,
+                  79,
+                  78,
+                  70,
+                  73,
+                  71
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smartWallet",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bankSmartWallet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  66,
+                  65,
+                  78,
+                  75,
+                  95,
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bankSmartWalletTokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "bankSmartWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "bankSmartWalletCtokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "bankSmartWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "ctokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "allowedToken",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  83,
+                  65,
+                  86,
+                  69,
+                  95,
+                  76,
+                  69,
+                  78,
+                  68
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  65,
+                  76,
+                  76,
+                  79,
+                  87,
+                  69,
+                  68,
+                  95,
+                  84,
+                  79,
+                  75,
+                  69,
+                  78
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "positionInfo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  80,
+                  79,
+                  83,
+                  73,
+                  84,
+                  73,
+                  79,
+                  78,
+                  95,
+                  73,
+                  78,
+                  70,
+                  79
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reserveAccount",
+          "writable": true
+        },
+        {
+          "name": "saveVaultTokenAta",
+          "writable": true
+        },
+        {
+          "name": "lendingMarketAccount",
+          "writable": true
+        },
+        {
+          "name": "derivedLendingMarketAuthority",
+          "writable": true
+        },
+        {
+          "name": "saveLendingProgram"
+        },
+        {
+          "name": "user"
+        },
+        {
+          "name": "agent",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "ctokenMint",
+          "writable": true
+        },
+        {
+          "name": "tokenMint"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "depositAmount",
+          "type": "u64"
         }
       ]
     },
@@ -2231,6 +1452,416 @@ export type SolanaLending = {
       "args": []
     },
     {
+      "name": "depositToWasabi",
+      "discriminator": [
+        11,
+        255,
+        150,
+        153,
+        234,
+        165,
+        79,
+        161
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  67,
+                  79,
+                  78,
+                  70,
+                  73,
+                  71
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smartWallet",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bankSmartWallet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  66,
+                  65,
+                  78,
+                  75,
+                  95,
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bankSmartWalletTokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "bankSmartWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "bankSmartWalletStokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "bankSmartWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "allowedToken",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  87,
+                  65,
+                  83,
+                  65,
+                  66,
+                  73,
+                  95,
+                  76,
+                  69,
+                  78,
+                  68
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  65,
+                  76,
+                  76,
+                  79,
+                  87,
+                  69,
+                  68,
+                  95,
+                  84,
+                  79,
+                  75,
+                  69,
+                  78
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "positionInfo",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  80,
+                  79,
+                  83,
+                  73,
+                  84,
+                  73,
+                  79,
+                  78,
+                  95,
+                  73,
+                  78,
+                  70,
+                  79
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "lpVault",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "globalSettings",
+          "writable": true
+        },
+        {
+          "name": "eventAuthority",
+          "writable": true
+        },
+        {
+          "name": "wasabiLendingProgram"
+        },
+        {
+          "name": "user"
+        },
+        {
+          "name": "agent",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "stokenMint",
+          "writable": true
+        },
+        {
+          "name": "tokenMint"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token2022Program",
+          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "depositAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "executeInstruction",
       "discriminator": [
         48,
@@ -2393,9 +2024,200 @@ export type SolanaLending = {
           }
         },
         {
+          "name": "feeWallet"
+        },
+        {
+          "name": "feeWalletTokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "feeWallet"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "userTokenAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "tokenMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
           "name": "user",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "tokenMint",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
           "name": "systemProgram",
@@ -2454,20 +2276,28 @@ export type SolanaLending = {
         {
           "name": "feeWallet",
           "type": "pubkey"
+        },
+        {
+          "name": "feeTokenMint",
+          "type": "pubkey"
+        },
+        {
+          "name": "feeAmount",
+          "type": "u64"
         }
       ]
     },
     {
-      "name": "jupiterWithdrawFee",
+      "name": "lockJupiterAllowedToken",
       "discriminator": [
-        119,
-        9,
-        111,
-        35,
-        138,
-        45,
-        64,
-        177
+        66,
+        141,
+        190,
+        139,
+        31,
+        2,
+        202,
+        64
       ],
       "accounts": [
         {
@@ -2489,249 +2319,8 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
+          "name": "allowedToken",
           "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletFtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ftokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "feeConfig",
           "pda": {
             "seeds": [
               {
@@ -2751,290 +2340,6 @@ export type SolanaLending = {
                   68
                 ]
               },
-              {
-                "kind": "const",
-                "value": [
-                  70,
-                  69,
-                  69,
-                  95,
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "feeWallet"
-        },
-        {
-          "name": "feeWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "feeWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "lendingAdmin",
-          "writable": true
-        },
-        {
-          "name": "lending",
-          "writable": true
-        },
-        {
-          "name": "supplyTokenReservesLiquidity",
-          "writable": true
-        },
-        {
-          "name": "lendingSupplyPositionOnLiquidity",
-          "writable": true
-        },
-        {
-          "name": "rateModel",
-          "writable": true
-        },
-        {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "claimAccount",
-          "writable": true
-        },
-        {
-          "name": "liquidity",
-          "writable": true
-        },
-        {
-          "name": "liquidityProgram",
-          "writable": true
-        },
-        {
-          "name": "rewardsRateModel",
-          "writable": true
-        },
-        {
-          "name": "jupiterLendingProgram"
-        },
-        {
-          "name": "authority",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "user",
-          "writable": true
-        },
-        {
-          "name": "ftokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "lockAllowedToken",
-      "discriminator": [
-        242,
-        193,
-        113,
-        230,
-        167,
-        102,
-        255,
-        234
-      ],
-      "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "allowedToken",
-          "writable": true,
-          "pda": {
-            "seeds": [
               {
                 "kind": "const",
                 "value": [
@@ -3081,16 +2386,16 @@ export type SolanaLending = {
       ]
     },
     {
-      "name": "saveWithdrawFee",
+      "name": "lockSaveAllowedToken",
       "discriminator": [
-        72,
-        166,
-        201,
-        39,
-        71,
-        68,
-        239,
-        82
+        100,
+        129,
+        0,
+        92,
+        217,
+        180,
+        253,
+        237
       ],
       "accounts": [
         {
@@ -3112,249 +2417,8 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
+          "name": "allowedToken",
           "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletCtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ctokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "feeConfig",
           "pda": {
             "seeds": [
               {
@@ -3371,121 +2435,6 @@ export type SolanaLending = {
                   68
                 ]
               },
-              {
-                "kind": "const",
-                "value": [
-                  70,
-                  69,
-                  69,
-                  95,
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "feeWallet"
-        },
-        {
-          "name": "feeWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "feeWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
               {
                 "kind": "const",
                 "value": [
@@ -3512,31 +2461,94 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "positionInfo",
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "tokenMint"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "isLock",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "lockWasabiAllowedToken",
+      "discriminator": [
+        103,
+        208,
+        138,
+        12,
+        17,
+        79,
+        133,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  67,
+                  79,
+                  78,
+                  70,
+                  73,
+                  71
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "allowedToken",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  80,
-                  79,
+                  87,
+                  65,
                   83,
+                  65,
+                  66,
                   73,
-                  84,
-                  73,
-                  79,
-                  78,
                   95,
-                  73,
+                  76,
+                  69,
                   78,
-                  70,
-                  79
+                  68
                 ]
               },
               {
-                "kind": "account",
-                "path": "user"
+                "kind": "const",
+                "value": [
+                  65,
+                  76,
+                  76,
+                  79,
+                  87,
+                  69,
+                  68,
+                  95,
+                  84,
+                  79,
+                  75,
+                  69,
+                  78
+                ]
               },
               {
                 "kind": "account",
@@ -3546,36 +2558,9 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "reserveAccount",
-          "writable": true
-        },
-        {
-          "name": "saveLendingProgram"
-        },
-        {
-          "name": "saveVaultTokenAta",
-          "writable": true
-        },
-        {
-          "name": "lendingMarketAccount",
-          "writable": true
-        },
-        {
-          "name": "derivedLendingMarketAuthority",
-          "writable": true
-        },
-        {
           "name": "authority",
           "writable": true,
           "signer": true
-        },
-        {
-          "name": "user",
-          "writable": true
-        },
-        {
-          "name": "ctokenMint",
-          "writable": true
         },
         {
           "name": "tokenMint"
@@ -3583,10 +2568,79 @@ export type SolanaLending = {
         {
           "name": "tokenProgram",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "isLock",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "requestSwitchAgent",
+      "discriminator": [
+        11,
+        199,
+        220,
+        56,
+        59,
+        198,
+        181,
+        110
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  67,
+                  79,
+                  78,
+                  70,
+                  73,
+                  71
+                ]
+              }
+            ]
+          }
         },
         {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+          "name": "smartWallet",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  83,
+                  77,
+                  65,
+                  82,
+                  84,
+                  95,
+                  87,
+                  65,
+                  76,
+                  76,
+                  69,
+                  84
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
         },
         {
           "name": "systemProgram",
@@ -3656,7 +2710,10 @@ export type SolanaLending = {
           }
         },
         {
-          "name": "user",
+          "name": "user"
+        },
+        {
+          "name": "bot",
           "writable": true,
           "signer": true
         },
@@ -3756,10 +2813,6 @@ export type SolanaLending = {
         {
           "name": "proEarnPerformanceFeePercent",
           "type": "u64"
-        },
-        {
-          "name": "managementFee",
-          "type": "u64"
         }
       ]
     },
@@ -3848,10 +2901,6 @@ export type SolanaLending = {
         },
         {
           "name": "proEarnPerformanceFeePercent",
-          "type": "u64"
-        },
-        {
-          "name": "managementFee",
           "type": "u64"
         }
       ]
@@ -3944,1140 +2993,20 @@ export type SolanaLending = {
         {
           "name": "proEarnPerformanceFeePercent",
           "type": "u64"
-        },
-        {
-          "name": "managementFee",
-          "type": "u64"
         }
       ]
     },
     {
-      "name": "userDepositToJupiter",
+      "name": "withdrawFromJupiter",
       "discriminator": [
-        129,
-        84,
-        226,
-        42,
-        36,
-        55,
-        131,
-        89
-      ],
-      "accounts": [
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletFtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ftokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "lendingAdmin",
-          "writable": true
-        },
-        {
-          "name": "lending",
-          "writable": true
-        },
-        {
-          "name": "supplyTokenReservesLiquidity",
-          "writable": true
-        },
-        {
-          "name": "lendingSupplyPositionOnLiquidity",
-          "writable": true
-        },
-        {
-          "name": "rateModel",
-          "writable": true
-        },
-        {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "liquidity",
-          "writable": true
-        },
-        {
-          "name": "liquidityProgram",
-          "writable": true
-        },
-        {
-          "name": "rewardsRateModel",
-          "writable": true
-        },
-        {
-          "name": "jupiterLendingProgram"
-        },
-        {
-          "name": "user",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "ftokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "userDepositToSave",
-      "discriminator": [
-        202,
-        9,
-        18,
-        47,
-        132,
-        156,
-        48,
-        122
-      ],
-      "accounts": [
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletCtokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "ctokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "reserveAccount",
-          "writable": true
-        },
-        {
-          "name": "saveVaultTokenAta",
-          "writable": true
-        },
-        {
-          "name": "lendingMarketAccount",
-          "writable": true
-        },
-        {
-          "name": "derivedLendingMarketAuthority",
-          "writable": true
-        },
-        {
-          "name": "saveLendingProgram"
-        },
-        {
-          "name": "user",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "ctokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "userDepositToWasabi",
-      "discriminator": [
-        247,
-        190,
-        245,
-        31,
-        156,
-        71,
-        243,
-        110
-      ],
-      "accounts": [
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletStokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "lpVault",
-          "writable": true
-        },
-        {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "globalSettings",
-          "writable": true
-        },
-        {
-          "name": "eventAuthority",
-          "writable": true
-        },
-        {
-          "name": "wasabiLendingProgram"
-        },
-        {
-          "name": "user",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "stokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "token2022Program",
-          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "userWithdrawFromJupiter",
-      "discriminator": [
-        117,
-        81,
-        250,
-        26,
-        244,
-        119,
-        102,
-        11
+        187,
+        30,
+        204,
+        57,
+        201,
+        62,
+        109,
+        134
       ],
       "accounts": [
         {
@@ -5479,6 +3408,23 @@ export type SolanaLending = {
               {
                 "kind": "const",
                 "value": [
+                  74,
+                  85,
+                  80,
+                  73,
+                  84,
+                  69,
+                  82,
+                  95,
+                  76,
+                  69,
+                  78,
+                  68
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
                   65,
                   76,
                   76,
@@ -5579,7 +3525,10 @@ export type SolanaLending = {
           "name": "jupiterLendingProgram"
         },
         {
-          "name": "user",
+          "name": "user"
+        },
+        {
+          "name": "agent",
           "writable": true,
           "signer": true
         },
@@ -5603,19 +3552,24 @@ export type SolanaLending = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "withdrawAmount",
+          "type": "u64"
+        }
+      ]
     },
     {
-      "name": "userWithdrawFromSave",
+      "name": "withdrawFromSave",
       "discriminator": [
-        110,
-        1,
-        186,
-        209,
-        42,
-        170,
-        168,
-        232
+        212,
+        152,
+        43,
+        109,
+        155,
+        131,
+        24,
+        131
       ],
       "accounts": [
         {
@@ -6014,6 +3968,20 @@ export type SolanaLending = {
               {
                 "kind": "const",
                 "value": [
+                  83,
+                  65,
+                  86,
+                  69,
+                  95,
+                  76,
+                  69,
+                  78,
+                  68
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
                   65,
                   76,
                   76,
@@ -6090,7 +4058,10 @@ export type SolanaLending = {
           "writable": true
         },
         {
-          "name": "user",
+          "name": "user"
+        },
+        {
+          "name": "agent",
           "writable": true,
           "signer": true
         },
@@ -6114,19 +4085,24 @@ export type SolanaLending = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "withdrawAmount",
+          "type": "u64"
+        }
+      ]
     },
     {
-      "name": "userWithdrawFromWasabi",
+      "name": "withdrawFromWasabi",
       "discriminator": [
+        51,
+        170,
+        60,
+        131,
+        88,
+        48,
         160,
-        123,
-        110,
-        50,
-        53,
-        119,
-        190,
-        66
+        220
       ],
       "accounts": [
         {
@@ -6527,392 +4503,6 @@ export type SolanaLending = {
               {
                 "kind": "const",
                 "value": [
-                  65,
-                  76,
-                  76,
-                  79,
-                  87,
-                  69,
-                  68,
-                  95,
-                  84,
-                  79,
-                  75,
-                  69,
-                  78
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "positionInfo",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  80,
-                  79,
-                  83,
-                  73,
-                  84,
-                  73,
-                  79,
-                  78,
-                  95,
-                  73,
-                  78,
-                  70,
-                  79
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "lpVault",
-          "writable": true
-        },
-        {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "globalSettings",
-          "writable": true
-        },
-        {
-          "name": "eventAuthority",
-          "writable": true
-        },
-        {
-          "name": "wasabiLendingProgram"
-        },
-        {
-          "name": "user",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "stokenMint",
-          "writable": true
-        },
-        {
-          "name": "tokenMint"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "token2022Program",
-          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-        },
-        {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "wasabiWithdrawFee",
-      "discriminator": [
-        192,
-        41,
-        247,
-        136,
-        108,
-        119,
-        81,
-        245
-      ],
-      "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "smartWallet",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWallet",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  66,
-                  65,
-                  78,
-                  75,
-                  95,
-                  83,
-                  77,
-                  65,
-                  82,
-                  84,
-                  95,
-                  87,
-                  65,
-                  76,
-                  76,
-                  69,
-                  84
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        },
-        {
-          "name": "bankSmartWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "bankSmartWalletStokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "bankSmartWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "feeConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
                   87,
                   65,
                   83,
@@ -6929,121 +4519,6 @@ export type SolanaLending = {
               {
                 "kind": "const",
                 "value": [
-                  70,
-                  69,
-                  69,
-                  95,
-                  67,
-                  79,
-                  78,
-                  70,
-                  73,
-                  71
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "feeWallet"
-        },
-        {
-          "name": "feeWalletTokenAta",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "account",
-                "path": "feeWallet"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "tokenMint"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                140,
-                151,
-                37,
-                143,
-                78,
-                36,
-                137,
-                241,
-                187,
-                61,
-                16,
-                41,
-                20,
-                142,
-                13,
-                131,
-                11,
-                90,
-                19,
-                153,
-                218,
-                255,
-                16,
-                132,
-                4,
-                142,
-                123,
-                216,
-                219,
-                233,
-                248,
-                89
-              ]
-            }
-          }
-        },
-        {
-          "name": "allowedToken",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
                   65,
                   76,
                   76,
@@ -7120,13 +4595,12 @@ export type SolanaLending = {
           "name": "wasabiLendingProgram"
         },
         {
-          "name": "authority",
-          "writable": true,
-          "signer": true
+          "name": "user"
         },
         {
-          "name": "user",
-          "writable": true
+          "name": "agent",
+          "writable": true,
+          "signer": true
         },
         {
           "name": "stokenMint",
@@ -7152,7 +4626,12 @@ export type SolanaLending = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "withdrawAmount",
+          "type": "u64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -7261,56 +4740,66 @@ export type SolanaLending = {
     },
     {
       "code": 6002,
+      "name": "invalidState",
+      "msg": "The smart wallet is in an invalid state for this operation."
+    },
+    {
+      "code": 6003,
       "name": "tokenAlreadyLocked",
       "msg": "The specified token is already locked."
     },
     {
-      "code": 6003,
+      "code": 6004,
       "name": "unAllowedToken",
       "msg": "The provided token is not allowed."
     },
     {
-      "code": 6004,
+      "code": 6005,
+      "name": "smartWalletCreationFailed",
+      "msg": "Failed to create smart wallet."
+    },
+    {
+      "code": 6006,
       "name": "invalidInstruction",
       "msg": "The provided instruction is invalid."
     },
     {
-      "code": 6005,
+      "code": 6007,
       "name": "invalidProgram",
       "msg": "Invalid Program."
     },
     {
-      "code": 6006,
+      "code": 6008,
       "name": "overflow",
       "msg": "Overflow!"
     },
     {
-      "code": 6007,
+      "code": 6009,
       "name": "failedToGetBalance",
       "msg": "Failed to get token balance."
     },
     {
-      "code": 6008,
+      "code": 6010,
       "name": "tokenAlreadyDepositToAnotherProtocol",
       "msg": "The token has already been deposited to another protocol."
     },
     {
-      "code": 6009,
+      "code": 6011,
       "name": "insufficientWithdrawAmount",
       "msg": "Withdraw failed: received less than requested."
     },
     {
-      "code": 6010,
+      "code": 6012,
       "name": "cpiToJupiterLendingProgramFailed",
       "msg": "CPI call to Jupiter Lending Program failed."
     },
     {
-      "code": 6011,
+      "code": 6013,
       "name": "cpiToSaveLendingProgramFailed",
       "msg": "CPI call to Save Lending Program failed."
     },
     {
-      "code": 6012,
+      "code": 6014,
       "name": "cpiToWasabiLendingProgramFailed",
       "msg": "CPI call to Wasabi Lending Program failed."
     }
@@ -7348,6 +4837,14 @@ export type SolanaLending = {
           {
             "name": "feeWallet",
             "type": "pubkey"
+          },
+          {
+            "name": "feeTokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "feeAmount",
+            "type": "u64"
           }
         ]
       }
@@ -7365,7 +4862,21 @@ export type SolanaLending = {
           },
           {
             "name": "feeWallet",
-            "type": "pubkey"
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "feeTokenMint",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "feeAmount",
+            "type": {
+              "option": "u64"
+            }
           }
         ]
       }
@@ -7401,10 +4912,6 @@ export type SolanaLending = {
           },
           {
             "name": "proEarnPerformanceFeePercent",
-            "type": "u64"
-          },
-          {
-            "name": "managementFee",
             "type": "u64"
           }
         ]
@@ -7442,10 +4949,6 @@ export type SolanaLending = {
           {
             "name": "proEarnPerformanceFeePercent",
             "type": "u64"
-          },
-          {
-            "name": "managementFee",
-            "type": "u64"
           }
         ]
       }
@@ -7462,6 +4965,10 @@ export type SolanaLending = {
           {
             "name": "agent",
             "type": "pubkey"
+          },
+          {
+            "name": "pendingSwitchAgent",
+            "type": "bool"
           },
           {
             "name": "bump",
@@ -7481,10 +4988,6 @@ export type SolanaLending = {
           },
           {
             "name": "proEarnPerformanceFeePercent",
-            "type": "u64"
-          },
-          {
-            "name": "managementFee",
             "type": "u64"
           }
         ]

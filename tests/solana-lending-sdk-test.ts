@@ -22,10 +22,13 @@ const CTOKENS = {
 }
 async function main() {
 
-    const increase_priority = ComputeBudgetProgram.setComputeUnitPrice({
-        microLamports: 200_000
-    })
+    const modifyComputeUnits = ComputeBudgetProgram.setComputeUnitLimit({
+        units: 1_400_000, 
+    });
 
+    const addPriorityFee = ComputeBudgetProgram.setComputeUnitPrice({
+        microLamports: 1, 
+    });
     // const test = await SOLANA_LENDING_ACCOUNTS.smartWalletPda(provider.publicKey);
     // console.log(test);
     // const field: any = {
@@ -136,33 +139,38 @@ async function main() {
 
     // console.log(switchAgent_tx);
     
-    // try {
-    //    const botDepositToJupiter_tx = await solanaLendingProgram.botDepositToJupiter(
+    try {
+         const withdrawFromJupiter_tx = await solanaLendingProgram.withdrawFromJupiter(
+        provider.publicKey,
+        ALLOWED_TOKENS.usdcMint,
+        new BN(100),
+    ).preInstructions([modifyComputeUnits, addPriorityFee]).rpc()
+    console.log(withdrawFromJupiter_tx);
+
+        } catch (err: any) {
+        console.error("❌ InitSmartWallet failed:", err);
+        if (err.logs) {
+            console.error("Program logs:", err.logs);
+        }
+        if (err.error && err.error.errorMessage) {
+            console.error("Anchor Error:", err.error.errorMessage);
+        }
+        throw err;
+    }
+
+    // const depositToJupiter_tx = await solanaLendingProgram.depositToJupiter(
     //     provider.publicKey,
-    //     ALLOWED_TOKENS.usdcMint
+    //     ALLOWED_TOKENS.usdcMint,
+    //     new BN(1000),
     // ).preInstructions([increase_priority]).rpc()
-    // console.log(botDepositToJupiter_tx);
+    // console.log(depositToJupiter_tx);
 
-    //     } catch (err: any) {
-    //     console.error("❌ InitSmartWallet failed:", err);
-    //     if (err.logs) {
-    //         console.error("Program logs:", err.logs);
-    //     }
-    //     if (err.error && err.error.errorMessage) {
-    //         console.error("Anchor Error:", err.error.errorMessage);
-    //     }
-    //     throw err;
-    // }
-
-    // const userDepositToJSave_tx = await solanaLendingProgram.userDepositToSave(
-    //     ALLOWED_TOKENS.wsolMint,
+    // const withdrawFromJupiter_tx = await solanaLendingProgram.withdrawFromJupiter(
+    //     provider.publicKey,
+    //     ALLOWED_TOKENS.usdcMint,
+    //     new BN(100),
     // ).preInstructions([increase_priority]).rpc()
-    // console.log(userDepositToJSave_tx);
-
-    // const userWithdrawFromSave_tx = await solanaLendingProgram.userWithdrawFromSave(
-    //     ALLOWED_TOKENS.wsolMint,
-    // ).preInstructions([increase_priority]).rpc()
-    // console.log(userWithdrawFromSave_tx);
+    // console.log(withdrawFromJupiter_tx);
 
 
 //     const balance_beforce = await provider.connection.getTokenAccountBalance(new PublicKey("FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW"))
@@ -216,44 +224,38 @@ async function main() {
     // ).preInstructions([increase_priority]).rpc()
     // console.log(botDepositToSave_tx);
 
-    //  const botWithdrawFromSave_tx = await solanaLendingProgram.botWithdrawFromSave(
+    //  const botWithdrawFromSave_tx = await solanaLendingProgram.withdrawFromSave(
     //     provider.publicKey,
-    //     ALLOWED_TOKENS.wsolMint
+    //     ALLOWED_TOKENS.wsolMint,
+    //     new BN(100)
     // ).preInstructions([increase_priority]).rpc()
     // console.log(botWithdrawFromSave_tx);
 
+    
+    
+//     const latestBlockhash = await provider.connection.getLatestBlockhash();
 
-    const balance_beforce = await provider.connection.getTokenAccountBalance(new PublicKey("FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW"))
-    console.log(balance_beforce);
+//     const message = new TransactionMessage({
+//         payerKey: provider.publicKey,
+//         recentBlockhash: latestBlockhash.blockhash,
+//         instructions: [ix],
+//     }).compileToV0Message();
 
-    const ix = await solanaLendingProgram.userWithdrawFromSave(
-        ALLOWED_TOKENS.wsolMint,
-    ).instruction()
+//     // Chuyển thành VersionedTransaction
+//     const tx = new VersionedTransaction(message);
 
-    console.log(ix);
-    const latestBlockhash = await provider.connection.getLatestBlockhash();
-
-    const message = new TransactionMessage({
-        payerKey: provider.publicKey,
-        recentBlockhash: latestBlockhash.blockhash,
-        instructions: [ix],
-    }).compileToV0Message();
-
-    // Chuyển thành VersionedTransaction
-    const tx = new VersionedTransaction(message);
-
-    tx.sign([provider.wallet.payer]);
-    // Simulate
-   const simResult = await provider.connection.simulateTransaction(tx, {
-    replaceRecentBlockhash: false,
-    sigVerify: true, // quan trọng
-    accounts: {
-        encoding: "base64",
-        addresses: [
-        "FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW",
-        ],
-    },
-    });
+//     tx.sign([provider.wallet.payer]);
+//     // Simulate
+//    const simResult = await provider.connection.simulateTransaction(tx, {
+//     replaceRecentBlockhash: false,
+//     sigVerify: true, // quan trọng
+//     accounts: {
+//         encoding: "base64",
+//         addresses: [
+//         "FZ9eTMZXb64Eirm4Sky5gqV3uxntYpwqz15X8a9x2YNW",
+//         ],
+//     },
+//     });
 
    // console.log("Simulate result:", simResult);
     

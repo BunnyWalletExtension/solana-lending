@@ -240,7 +240,7 @@ pub fn withdraw(
     if performance_fee_percent != 0 {
         performance_fee = profit
         .checked_mul(performance_fee_percent.into())
-        .and_then(|v| v.checked_div(100))
+        .and_then(|v| v.checked_div(10000))
         .ok_or(SolanaLendingError::Overflow)?;
 
         position_info.performance_fee_paid  

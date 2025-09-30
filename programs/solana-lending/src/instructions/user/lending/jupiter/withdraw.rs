@@ -295,7 +295,7 @@ pub fn withdraw (
     if performance_fee_percent != 0 {
         performance_fee = profit
         .checked_mul(performance_fee_percent.into())
-        .and_then(|v| v.checked_div(100))
+        .and_then(|v| v.checked_div(10000))
         .ok_or(SolanaLendingError::Overflow)?;
 
         position_info.performance_fee_paid  
@@ -317,11 +317,7 @@ pub fn withdraw (
         .checked_sub(performance_fee)
         .and_then(|v| v.checked_sub(withdraw_amount))
         .ok_or(SolanaLendingError::Overflow)?;
-    msg!("deposit_amount : {}", deposit_amount);
-    msg!("deposit_amount : {}", received_amount);
-    msg!("deposit_amount : {}", position_info.total_deposited);
     if deposit_amount > 0 {
-        msg!("deposit_amount : {}", deposit_amount);
         let mut deposit_instruction_data = get_deposit_discriminator();
         deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());
 
