@@ -7,6 +7,6 @@ runbooks
 test-ledger
 .yarn
 key
-tests/lending_vault.ts
+tests
 package-lock.json
 yarn.lock
