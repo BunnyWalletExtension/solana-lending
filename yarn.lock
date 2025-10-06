@@ -2251,10 +2251,10 @@
     rpc-websockets "^7.5.1"
     superstruct "^0.14.2"
 
-"@solendprotocol/solend-sdk@^0.14.23":
-  version "0.14.25"
-  resolved "https://registry.npmjs.org/@solendprotocol/solend-sdk/-/solend-sdk-0.14.25.tgz"
-  integrity sha512-RC6KgMyN4a4jHOpPzLyhR8mrxK/oUbq5lKvgm0FmRJ27wfq850wZA0kVKZ0nZlzFCCa3E4px15h9kdscLFAQWQ==
+"@solendprotocol/solend-sdk@^0.14.26":
+  version "0.14.26"
+  resolved "https://registry.npmjs.org/@solendprotocol/solend-sdk/-/solend-sdk-0.14.26.tgz"
+  integrity sha512-YV5jNRlF4uzcV/39UNeSS/4EhbasKQq1AdMtgMcciShMs87DTXrYXS0pzuQcv9BcxQVVAmWpSFQmPuLYjw5THA==
   dependencies:
     "@coral-xyz/anchor-30" "npm:@coral-xyz/anchor@0.30.1"
     "@project-serum/anchor" "^0.24.2"

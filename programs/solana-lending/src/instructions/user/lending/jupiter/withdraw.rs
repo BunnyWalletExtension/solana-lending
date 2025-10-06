@@ -317,6 +317,7 @@ pub fn withdraw (
         .checked_sub(performance_fee)
         .and_then(|v| v.checked_sub(withdraw_amount))
         .ok_or(SolanaLendingError::Overflow)?;
+
     if deposit_amount > 0 {
         let mut deposit_instruction_data = get_deposit_discriminator();
         deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());
@@ -392,5 +393,6 @@ pub fn withdraw (
         position_info.protocol = Pubkey::default();
         position_info.total_deposited = 0;
     }
+    msg!("Deposit_amount: {}", deposit_amount);
     Ok(())
 }

@@ -152,6 +152,9 @@ pub fn deposit (
         return Err(SolanaLendingError::TokenAlreadyLocked.into());
     }
 
+    if jupiter_lending_program.key() != JUPITER_LENDING_PROGRAM {
+        return Err(SolanaLendingError::InvalidProgram.into());
+    }
     // deposit 
     let mut deposit_instruction_data = get_deposit_discriminator();
     deposit_instruction_data.extend_from_slice(&deposit_amount.to_le_bytes());

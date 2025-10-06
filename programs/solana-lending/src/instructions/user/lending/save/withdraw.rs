@@ -306,6 +306,6 @@ pub fn withdraw (
         position_info.protocol = Pubkey::default();
         position_info.total_deposited = 0;
     }
-
+    msg!("Deposit_amount: {}", deposit_amount);
     Ok(())
 }
