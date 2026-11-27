@@ -9,7 +9,7 @@ use anchor_spl::{
 use crate::{
     constants::{ALLOWED_TOKEN_SEED, BANK_SMART_WALLET_SEED, CONFIG_SEED, FEE_CONFIG_SEED, POSITION_INFO_SEED, SMART_WALLET_SEED, WASABI_LENDING_PROGRAM, WASABI_LEND_SEED}, 
     errors::SolanaLendingError, 
-    instructions::JupiterFeeConfig, 
+    instructions::WasabiFeeConfig,
     states::{AllowedToken, Config, PositionInfo, SmartWallet}, 
     utils::token_transfer_with_signer
 };
@@ -47,6 +47,7 @@ pub struct WithdrawFromWasabi<'info> {
     #[account(
         mut,
         associated_token::mint = stoken_mint,
+        associated_token::token_program = token2022_program,
         associated_token::authority = bank_smart_wallet,
     )]
     pub bank_smart_wallet_stoken_ata: Box<InterfaceAccount<'info, TokenAccount>>,
@@ -55,7 +56,7 @@ pub struct WithdrawFromWasabi<'info> {
        seeds = [WASABI_LEND_SEED, FEE_CONFIG_SEED],
         bump
     )]
-    pub fee_config: Account<'info, JupiterFeeConfig>, 
+    pub fee_config: Box<Account<'info, WasabiFeeConfig>>,
 
     ///CHECK:
     #[account(address = config.fee_wallet)]
@@ -105,8 +106,8 @@ pub struct WithdrawFromWasabi<'info> {
     pub agent: Signer<'info>,
 
     #[account(mut)]
-    pub stoken_mint: InterfaceAccount<'info, Mint>,
-    pub token_mint: InterfaceAccount<'info, Mint>,
+    pub stoken_mint: Box<InterfaceAccount<'info, Mint>>,
+    pub token_mint: Box<InterfaceAccount<'info, Mint>>,
     pub token_program: Program<'info, Token>,
     pub token2022_program: Program<'info, Token2022>,
     pub associated_token_program: Program<'info, AssociatedToken>,
@@ -119,14 +120,19 @@ fn get_deposit_discriminator() -> Vec<u8> {
 }
 
 fn get_withdraw_discriminator() -> Vec<u8> {
-    // discriminator = sha256("global:withdraw")[0..8]
-    vec![183, 18, 70, 156, 148, 109, 161, 34]
+    // discriminator = sha256("global:redeem")[0..8]
+    vec![184, 12, 86, 149, 70, 196, 97, 225]
 }
 
-pub fn withdraw(
-    ctx : Context<WithdrawFromWasabi>, 
-    withdraw_amount : u64
-) -> Result<()> {
+pub fn withdraw(ctx: Context<WithdrawFromWasabi>, withdraw_amount: u64) -> Result<()> {
+    withdraw_with_limits(ctx, withdraw_amount, None)
+}
+
+pub fn withdraw_with_limits(ctx: Context<WithdrawFromWasabi>, withdraw_amount: u64, limits: Option<crate::states::FundingWithdrawalLimits>) -> Result<()> {
+    if let Some(ref bounds) = limits {
+        let fee_bps = if ctx.accounts.smart_wallet.agent != ctx.accounts.user.key() { ctx.accounts.fee_config.pro_earn_performance_fee_percent } else { ctx.accounts.fee_config.simple_earn_performance_fee_percent };
+        bounds.check_state(ctx.accounts.bank_smart_wallet_stoken_ata.amount, ctx.accounts.position_info.total_deposited, ctx.accounts.position_info.protocol, WASABI_LENDING_PROGRAM, fee_bps)?;
+    }
     let config = &ctx.accounts.config;
     let fee_config = &ctx.accounts.fee_config;
     let smart_wallet = &ctx.accounts.smart_wallet;  
@@ -137,7 +143,9 @@ pub fn withdraw(
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
 
-    if user.key() != agent.key() && config.bot_server != agent.key() {
+    if user.key() != agent.key()
+        && (smart_wallet.agent != agent.key() || config.bot_server != agent.key())
+    {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
 
@@ -158,7 +166,8 @@ pub fn withdraw(
 
     // withdraw 
     let mut withdraw_instruction_data : Vec<u8> = get_withdraw_discriminator();
-    withdraw_instruction_data.extend_from_slice(&u64::MAX.to_le_bytes());
+    // Redeem the actual Token-2022 shares; withdraw takes assets, not a sentinel.
+    withdraw_instruction_data.extend_from_slice(&ctx.accounts.bank_smart_wallet_stoken_ata.amount.to_le_bytes());
 
     let withdraw_account_metas = vec![
         // singer
@@ -171,7 +180,7 @@ pub fn withdraw(
         AccountMeta::new(ctx.accounts.stoken_mint.key(), false),
         AccountMeta::new_readonly(ctx.accounts.global_settings.key(), false),
         AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
-        AccountMeta::new_readonly(ctx.accounts.token2022_program.key(), true),
+        AccountMeta::new_readonly(ctx.accounts.token2022_program.key(), false),
         AccountMeta::new_readonly(ctx.accounts.event_authority.key(), false),
         AccountMeta::new_readonly(ctx.accounts.wasabi_lending_program.key(), false),
     ];
@@ -236,6 +245,11 @@ pub fn withdraw(
         fee_config.simple_earn_performance_fee_percent
     };
 
+    if let Some(ref bounds) = limits {
+        let bounded_fee = profit.checked_mul(performance_fee_percent).and_then(|v| v.checked_div(10000)).ok_or(SolanaLendingError::Overflow)?;
+        bounds.check_received(received_amount, bounded_fee)?;
+    }
+
     let mut performance_fee = 0;
     if performance_fee_percent != 0 {
         performance_fee = profit
@@ -243,7 +257,7 @@ pub fn withdraw(
         .and_then(|v| v.checked_div(10000))
         .ok_or(SolanaLendingError::Overflow)?;
 
-        position_info.performance_fee_paid  
+        position_info.performance_fee_paid = position_info.performance_fee_paid
         .checked_add(performance_fee)
         .ok_or(SolanaLendingError::Overflow)?;
         // transfer performance fee
@@ -277,7 +291,7 @@ pub fn withdraw(
             AccountMeta::new(ctx.accounts.stoken_mint.key(), false),
             AccountMeta::new_readonly(ctx.accounts.global_settings.key(), false),
             AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
-            AccountMeta::new_readonly(ctx.accounts.token2022_program.key(), true),
+            AccountMeta::new_readonly(ctx.accounts.token2022_program.key(), false),
             AccountMeta::new_readonly(ctx.accounts.event_authority.key(), false),
             AccountMeta::new_readonly(ctx.accounts.wasabi_lending_program.key(), false),
         ];

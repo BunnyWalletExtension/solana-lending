@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {Keypair} from '@solana/web3.js';
+import {createSwapAdapter} from './swap-adapter.mjs';
+let now=100000;const swap=createSwapAdapter({connection:{getBalance:async()=>5000000000},clock:()=>now}),owner=Keypair.generate().publicKey;
+const q=await swap.quote({owner:owner.toBase58(),inputAsset:'SOL',outputAsset:'WSOL',amount:'0.1',slippageBps:50});assert.equal(q.outputAmount,'0.100000000');assert.equal(q.minimumReceived,'0.100000000');
+await assert.rejects(()=>swap.build(q.id,Keypair.generate().publicKey),/different wallet/);
+swap.consume(q.id,owner);assert.throws(()=>swap.consume(q.id,owner),/expired/);
+const expired=await swap.quote({owner:owner.toBase58(),inputAsset:'SOL',outputAsset:'WSOL',amount:'0.1',slippageBps:50});now+=31000;await assert.rejects(()=>swap.build(expired.id,owner),/expired/);
+await assert.rejects(()=>swap.quote({owner:owner.toBase58(),inputAsset:'SOL',outputAsset:'WSOL',amount:'5',slippageBps:50}),/Not enough/);
+console.log('PASS swap quote owner binding, single use, expiry and SOL fee reserve');

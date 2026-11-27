@@ -18,7 +18,7 @@ pub struct DepositToWasabi<'info> {
         seeds = [CONFIG_SEED],
         bump,
     )]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
 
     #[account(
         seeds = [SMART_WALLET_SEED, user.key().as_ref()],
@@ -42,6 +42,7 @@ pub struct DepositToWasabi<'info> {
     #[account(
         mut,
         associated_token::mint = stoken_mint,
+        associated_token::token_program = token2022_program,
         associated_token::authority = bank_smart_wallet,
     )]
     pub bank_smart_wallet_stoken_ata: Box<InterfaceAccount<'info, TokenAccount>>,
@@ -83,8 +84,8 @@ pub struct DepositToWasabi<'info> {
     pub agent: Signer<'info>,
 
     #[account(mut)]
-    pub stoken_mint: InterfaceAccount<'info, Mint>,
-    pub token_mint: InterfaceAccount<'info, Mint>,
+    pub stoken_mint: Box<InterfaceAccount<'info, Mint>>,
+    pub token_mint: Box<InterfaceAccount<'info, Mint>>,
     pub token_program: Program<'info, Token>,
     pub token2022_program: Program<'info, Token2022>,
     pub associated_token_program: Program<'info, AssociatedToken>,
@@ -111,7 +112,7 @@ pub fn deposit(
         return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
     }
 
-    if smart_wallet.agent != agent.key() && config.bot_server != agent.key() {
+    if smart_wallet.agent != agent.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
 
@@ -142,7 +143,7 @@ pub fn deposit(
         AccountMeta::new(ctx.accounts.stoken_mint.key(), false),
         AccountMeta::new_readonly(ctx.accounts.global_settings.key(), false),
         AccountMeta::new_readonly(ctx.accounts.token_program.key(), false),
-        AccountMeta::new_readonly(ctx.accounts.token2022_program.key(), true),
+        AccountMeta::new_readonly(ctx.accounts.token2022_program.key(), false),
         AccountMeta::new_readonly(ctx.accounts.event_authority.key(), false),
         AccountMeta::new_readonly(ctx.accounts.wasabi_lending_program.key(), false),
     ];

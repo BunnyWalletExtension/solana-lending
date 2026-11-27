@@ -3,7 +3,13 @@
         "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
         "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
         "test": "mocha -r ts-node/register tests/solana-lending.ts",
-        "test-sdk": "mocha -r ts-node/register tests/solana-lending-sdk-test.ts"
+        "test-sdk": "mocha -r ts-node/register tests/solana-lending-sdk-test.ts",
+        "test:surfpool": "bash scripts/test-surfpool.sh",
+        "test:surfpool:logic": "node scripts/surfpool-logic.mjs",
+        "test:multi-funding": "node --test scripts/test-multi-funding-logic.mjs scripts/test-multi-funding-service.mjs",
+        "test:paymaster": "node --test scripts/test-paymaster-pricing.mjs scripts/test-multi-funding-logic.mjs scripts/test-multi-funding-service.mjs",
+        "wallet:local": "node scripts/start-wallet-stack.mjs",
+        "paymaster:init": "node scripts/init-local-paymaster.mjs"
     },
     "type": "module",
     "dependencies": {
@@ -11,7 +17,8 @@
         "@jup-ag/lend": "^0.0.91",
         "@solana/spl-token": "^0.4.13",
         "@solendprotocol/solend-sdk": "^0.14.26",
-        "rpc-websockets": "^7.5.1"
+        "rpc-websockets": "^7.5.1",
+        "@raydium-io/raydium-sdk-v2": "0.2.85-alpha"
     },
     "devDependencies": {
         "@types/bn.js": "^5.1.0",

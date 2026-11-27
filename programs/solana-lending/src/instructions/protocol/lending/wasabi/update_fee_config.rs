@@ -34,6 +34,11 @@ pub fn update_wasabi_fee_config (
     pro_earn_performance_fee_percent : u64,
 ) -> Result<()> {
 
+    require!(
+        simple_earn_performance_fee_percent <= 10_000
+            && pro_earn_performance_fee_percent <= 10_000,
+        crate::errors::SolanaLendingError::InvalidFeePercent
+    );
     let fee_config = &mut ctx.accounts.fee_config;
     fee_config.simple_earn_performance_fee_percent = simple_earn_performance_fee_percent;
     fee_config.pro_earn_performance_fee_percent = pro_earn_performance_fee_percent;

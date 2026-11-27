@@ -19,7 +19,7 @@ pub struct DepositToSave <'info> {
         seeds = [CONFIG_SEED],
         bump,
     )]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
 
     #[account(
         seeds = [SMART_WALLET_SEED, user.key().as_ref()],
@@ -91,8 +91,8 @@ pub struct DepositToSave <'info> {
     pub agent: Signer<'info>,
 
     #[account(mut)]
-    pub ctoken_mint: InterfaceAccount<'info, Mint>,
-    pub token_mint: InterfaceAccount<'info, Mint>,
+    pub ctoken_mint: Box<InterfaceAccount<'info, Mint>>,
+    pub token_mint: Box<InterfaceAccount<'info, Mint>>,
     pub token_program: Program<'info, Token>,
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
@@ -117,7 +117,7 @@ pub fn deposit(
         return Err(SolanaLendingError::TokenAlreadyDepositToAnotherProtocol.into());
     }
 
-    if smart_wallet.agent != agent.key() && config.bot_server != agent.key() {
+    if smart_wallet.agent != agent.key() {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
 

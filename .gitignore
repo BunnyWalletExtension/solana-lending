@@ -10,3 +10,15 @@ key
 tests/
 package-lock.json
 yarn.lock
+
+# Local managed-bot registration metadata
+managed-registrations.json
+managed-registrations.json.tmp
+
+# Local paymaster treasury and transaction state
+paymaster-keypair.json
+paymaster-quotes.json
+paymaster-quotes.json.tmp
+disposable-paymaster-owner.json
+funded-action-plans.json
+funded-action-plans.json.tmp

@@ -42,14 +42,10 @@ pub fn execute_instruction(
     // Invoke the instruction with the bank smart wallet as the signer
    let account_metas: Vec<AccountMeta> = accounts
         .iter()
-        .map(|a| {
-            if a.is_signer {
-                AccountMeta::new(a.pubkey, true)
-            } else if a.is_writable {
-                AccountMeta::new(a.pubkey, false)
-            } else {
-                AccountMeta::new_readonly(a.pubkey, false)
-            }
+        .map(|a| AccountMeta {
+            pubkey: a.pubkey,
+            is_signer: a.is_signer,
+            is_writable: a.is_writable,
         })
         .collect();
 

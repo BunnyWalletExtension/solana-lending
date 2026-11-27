@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {Keypair} from '@solana/web3.js';import {createSpendAdapter} from './spend-adapter.mjs';
+let now=100000;const owner=Keypair.generate().publicKey,to=Keypair.generate().publicKey;
+const spend=createSpendAdapter({program:{programId:Keypair.generate().publicKey},clock:()=>now,tokens:{},earnAdapters:{},readState:async()=>({sol:5,solLamports:5000000000,holdings:{USDC:{availableUnits:'10000000',smartWalletUnits:'0',earnUnits:'107000000',unrealizedProfitUnits:'7000000'}},positions:{USDC:{protocol:'jupiter'}},earn:{mode:'pro',fees:{jupiter:{simpleBps:500,proBps:1000}}}})});
+const body={owner:owner.toBase58(),to:to.toBase58(),asset:'USDC',amount:'20'};
+const review=await spend.preview(body);assert.equal(review.fromEarn,'10.000000');assert.equal(review.estimatedEarnFee,'0.700000');
+await assert.rejects(()=>spend.approve(review.id,Keypair.generate().publicKey,'USDC',20000000n,to),/does not match/);
+await assert.rejects(()=>spend.approve(review.id,owner,'USDC',20000000n,Keypair.generate().publicKey),/does not match/);
+await assert.rejects(()=>spend.approve(review.id,owner,'USDC',20000001n,to),/does not match/);
+await spend.approve(review.id,owner,'USDC',20000000n,to);spend.consume(review.id);assert.throws(()=>spend.consume(review.id),/already used/);
+const expired=await spend.preview(body);now+=120001;await assert.rejects(()=>spend.approve(expired.id,owner,'USDC',20000000n,to),/expired/);
+console.log('PASS payment owner/recipient/amount binding, fee preview, expiry and single use');

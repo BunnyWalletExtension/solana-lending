@@ -57,7 +57,7 @@ pub struct WithdrawFromJupiter<'info> {
        seeds = [JUPITER_LEND_SEED, FEE_CONFIG_SEED],
         bump
     )]
-    pub fee_config: Account<'info, JupiterFeeConfig>, 
+    pub fee_config: Box<Account<'info, JupiterFeeConfig>>,
 
     ///CHECK:
     #[account(address = config.fee_wallet)]
@@ -131,8 +131,8 @@ pub struct WithdrawFromJupiter<'info> {
     pub agent: Signer<'info>,
     
     #[account(mut)]
-    pub ftoken_mint: InterfaceAccount<'info, Mint>,
-    pub token_mint: InterfaceAccount<'info, Mint>,
+    pub ftoken_mint: Box<InterfaceAccount<'info, Mint>>,
+    pub token_mint: Box<InterfaceAccount<'info, Mint>>,
     pub token_program: Program<'info, Token>,
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
@@ -148,10 +148,15 @@ fn get_withdraw_discriminator() -> Vec<u8> {
     vec![183, 18, 70, 156, 148, 109, 161, 34]
 }
 
-pub fn withdraw (
-    ctx : Context<WithdrawFromJupiter>,
-    withdraw_amount : u64
-) -> Result<()> {
+pub fn withdraw(ctx: Context<WithdrawFromJupiter>, withdraw_amount: u64) -> Result<()> {
+    withdraw_with_limits(ctx, withdraw_amount, None)
+}
+
+pub fn withdraw_with_limits(ctx: Context<WithdrawFromJupiter>, withdraw_amount: u64, limits: Option<crate::states::FundingWithdrawalLimits>) -> Result<()> {
+    if let Some(ref bounds) = limits {
+        let fee_bps = if ctx.accounts.smart_wallet.agent != ctx.accounts.user.key() { ctx.accounts.fee_config.pro_earn_performance_fee_percent } else { ctx.accounts.fee_config.simple_earn_performance_fee_percent };
+        bounds.check_state(ctx.accounts.bank_smart_wallet_ftoken_ata.amount, ctx.accounts.position_info.total_deposited, ctx.accounts.position_info.protocol, JUPITER_LENDING_PROGRAM, fee_bps)?;
+    }
     let config = &ctx.accounts.config;
     let fee_config = &ctx.accounts.fee_config;
     let smart_wallet = &ctx.accounts.smart_wallet;
@@ -162,7 +167,9 @@ pub fn withdraw (
     let allowed_token = &ctx.accounts.allowed_token;
     let position_info = &mut ctx.accounts.position_info;
    
-    if user.key() != agent.key() && config.bot_server != agent.key() {
+    if user.key() != agent.key()
+        && (smart_wallet.agent != agent.key() || config.bot_server != agent.key())
+    {
         return Err(SolanaLendingError::UnauthorizedAgent.into());
     }
 
@@ -291,6 +298,11 @@ pub fn withdraw (
         fee_config.simple_earn_performance_fee_percent
     };
 
+    if let Some(ref bounds) = limits {
+        let bounded_fee = profit.checked_mul(performance_fee_percent).and_then(|v| v.checked_div(10000)).ok_or(SolanaLendingError::Overflow)?;
+        bounds.check_received(received_amount, bounded_fee)?;
+    }
+
     let mut performance_fee = 0;        
     if performance_fee_percent != 0 {
         performance_fee = profit
@@ -298,7 +310,7 @@ pub fn withdraw (
         .and_then(|v| v.checked_div(10000))
         .ok_or(SolanaLendingError::Overflow)?;
 
-        position_info.performance_fee_paid  
+        position_info.performance_fee_paid = position_info.performance_fee_paid
         .checked_add(performance_fee)
         .ok_or(SolanaLendingError::Overflow)?;
         // transfer performance fee

@@ -47,4 +47,15 @@ pub enum SolanaLendingError {
     #[msg("CPI call to Wasabi Lending Program failed.")]
     CpiToWasabiLendingProgramFailed,
 
+    #[msg("Performance fee must not exceed 10000 basis points.")]
+    InvalidFeePercent,
+
+    #[msg("Funding review expired.")]
+    FundingExpired,
+    #[msg("Funding source or fee policy changed; review again.")]
+    FundingStateChanged,
+    #[msg("Redeemed assets are below the approved minimum.")]
+    FundingMinimumNotMet,
+    #[msg("Performance fee exceeds the approved maximum.")]
+    FundingFeeExceeded,
 }

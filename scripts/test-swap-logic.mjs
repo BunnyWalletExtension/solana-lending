@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {swapUnits,swapAmount,validateSwapInput,checkedQuote} from './swap-logic.mjs';
+assert.equal(swapUnits('1.000000001',9),1000000001n);assert.equal(swapAmount(1n,9),'0.000000001');
+for(const amount of ['0','-1','1e3','NaN','0.0000001'])assert.throws(()=>swapUnits(amount,6));
+assert.throws(()=>swapUnits('999999999999.999999999',9),/range/);
+assert.throws(()=>validateSwapInput({inputAsset:'USDC',outputAsset:'USDC',amount:'1',slippageBps:50}),/different/);
+assert.throws(()=>validateSwapInput({inputAsset:'USDC',outputAsset:'SOL',amount:'1',slippageBps:500}),/slippage/);
+assert.throws(()=>validateSwapInput({inputAsset:'USDC',outputAsset:'SOL',amount:'1',slippageBps:50,mnemonic:'secret'}),/Unexpected/);
+const expected={inputMint:'a',outputMint:'b',inputUnits:100n,slippageBps:50};
+const response={success:true,data:{swapType:'BaseIn',inputMint:'a',outputMint:'b',inputAmount:'100',outputAmount:'1000',otherAmountThreshold:'995',slippageBps:50,routePlan:[{poolId:'pool',inputMint:'a',outputMint:'b'}]}};
+assert.equal(checkedQuote(response,expected).outputAmount,'1000');
+for(const patch of [{inputMint:'evil'},{inputAmount:'101'},{outputMint:'evil'},{otherAmountThreshold:'1'},{otherAmountThreshold:'1001'},{routePlan:[{poolId:'pool',inputMint:'a',outputMint:'evil'}]}])assert.throws(()=>checkedQuote({...response,data:{...response.data,...patch}},expected));
+console.log('PASS swap amounts, slippage bounds, secret fields, quote integrity and route continuity');

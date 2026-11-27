@@ -10,3 +10,6 @@ pub use smart_wallet::*;
 pub use allowed_token::*;
 pub use instruction_account_meta::*;
 
+
+pub mod funding_limits;
+pub use funding_limits::*;

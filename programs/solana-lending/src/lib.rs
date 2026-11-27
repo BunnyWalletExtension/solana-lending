@@ -222,5 +222,22 @@ pub mod solana_lending {
         )
     }
     
+    pub fn withdraw_from_jupiter_with_limits(ctx: Context<WithdrawFromJupiter>, withdraw_amount: u64, limits: FundingWithdrawalLimits) -> Result<()> {
+        instructions::user::lending::jupiter::withdraw::withdraw_with_limits(ctx, withdraw_amount, Some(limits))
+    }
+
+    pub fn withdraw_from_save_with_limits(ctx: Context<WithdrawFromSave>, withdraw_amount: u64, limits: FundingWithdrawalLimits) -> Result<()> {
+        instructions::user::lending::save::withdraw::withdraw_with_limits(ctx, withdraw_amount, Some(limits))
+    }
+
+    pub fn withdraw_from_wasabi_with_limits(ctx: Context<WithdrawFromWasabi>, withdraw_amount: u64, limits: FundingWithdrawalLimits) -> Result<()> {
+        instructions::user::lending::wasabi::withdraw::withdraw_with_limits(ctx, withdraw_amount, Some(limits))
+    }
+
+    pub fn check_funding_deadline(_ctx: Context<FundingDeadline>, deadline_slot: u64) -> Result<()> {
+        require!(Clock::get()?.slot <= deadline_slot, errors::SolanaLendingError::FundingExpired);
+        Ok(())
+    }
+
 }
 
